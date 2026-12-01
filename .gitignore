@@ -51,3 +51,4 @@ scripts/q.ts
 scripts/purge.ts
 scripts/ticker.sh
 scripts/dump.ts
+scripts/previewEmail.ts

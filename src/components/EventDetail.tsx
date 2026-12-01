@@ -42,7 +42,7 @@ export default function EventDetail() {
       <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <div>
           <SectionLabel>{ev.event_id}</SectionLabel>
-          <h1 className="mt-3 font-serif text-4xl text-heading sm:text-5xl">{ev.name}</h1>
+          <h1 className="mt-3 break-words font-serif text-[clamp(1.9rem,6.5vw,3.25rem)] text-heading">{ev.name}</h1>
           <p className="mt-2 text-sm text-muted">{ev.capacity ?? "-"} seats &middot; host {ev.host_email || "-"}</p>
         </div>
         <div className="text-right">

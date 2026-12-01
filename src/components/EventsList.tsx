@@ -27,7 +27,7 @@ export default function EventsList() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <SectionLabel n="02">Your events</SectionLabel>
-          <h2 className="mt-4 font-serif text-4xl text-heading sm:text-5xl">On the guest list</h2>
+          <h2 className="mt-4 break-words font-serif text-[clamp(1.9rem,6.5vw,3.25rem)] text-heading">On the guest list</h2>
         </div>
         <Link href="/events/new" className={primaryLinkClass}><Sprout size={14} aria-hidden /> New event</Link>
       </div>

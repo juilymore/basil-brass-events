@@ -22,7 +22,7 @@ export default function Hero() {
         </svg>
         <div className="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20">
           <p className="eyebrow eyebrow-line arrive arrive-1 text-cream/80">A little Pune. A lot of dinners.</p>
-          <h1 className="arrive arrive-2 mt-6 font-serif text-[clamp(3.2rem,11vw,8.5rem)] leading-[0.92] text-cream">
+          <h1 className="arrive arrive-2 mt-6 font-serif text-[clamp(2.6rem,10vw,8.5rem)] break-words leading-[0.92] text-cream">
             Headcount,<br />
             handled.
           </h1>
@@ -43,7 +43,7 @@ export default function Hero() {
 
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
         <SectionLabel n="01">How it works</SectionLabel>
-        <h2 className="reveal mt-4 max-w-2xl font-serif text-4xl text-heading sm:text-5xl">No chasing. No spreadsheets. No guesswork.</h2>
+        <h2 className="reveal mt-4 max-w-2xl break-words font-serif text-[clamp(1.9rem,6.5vw,3.25rem)] text-heading">No chasing. No spreadsheets. No guesswork.</h2>
         <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(({ Icon, t, d }, i) => (
             <li key={t} className="reveal lift group rounded-2xl border border-line bg-surface p-5">
