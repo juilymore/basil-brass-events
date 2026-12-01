@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ClipboardCheck, FileSpreadsheet, MailCheck, MessagesSquare, Salad, Sprout, Users } from "lucide-react";
-import { LogoMark } from "./Brand";
 import { ghostLinkClass, primaryLinkClass, SectionLabel } from "./ui";
 
 const steps = [
@@ -25,7 +24,7 @@ export default function Hero() {
           <p className="eyebrow eyebrow-line arrive arrive-1 text-cream/80">A little Pune. A lot of dinners.</p>
           <h1 className="arrive arrive-2 mt-6 font-serif text-[clamp(3.2rem,11vw,8.5rem)] leading-[0.92] text-cream">
             Headcount,<br />
-            <span className="inline-flex items-center gap-4">handled.<LogoMark size={72} className="sway hidden sm:inline-grid" /></span>
+            handled.
           </h1>
           <p className="eyebrow arrive arrive-3 mt-8 max-w-xl !text-[0.72rem] leading-6 text-cream/75">Guest lists in. Replies read. One reliable number out.</p>
           <div className="arrive arrive-4 mt-10 flex flex-wrap gap-3">
