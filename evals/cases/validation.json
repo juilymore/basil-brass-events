@@ -1,57 +1,1187 @@
 [
-  {"id":"V-001","title":"Template-shaped file is accepted","severity":"Critical","rules":["R13"],"build":{},"expect":{"ok":true,"guests":3,"vips":1}},
-  {"id":"V-002","title":"Missing Guests sheet is rejected","severity":"Critical","rules":["R13"],"kill":["K2","K10"],"build":{"omit":["Guests"]},"expect":{"ok":false,"codes":["MISSING_SHEET_GUESTS"]}},
-  {"id":"V-003","title":"Missing Event sheet is rejected","severity":"Critical","rules":["R13"],"kill":["K2","K10"],"build":{"omit":["Event"]},"expect":{"ok":false,"codes":["MISSING_SHEET_EVENT"]}},
-  {"id":"V-004","title":"Both sheets missing reports both","severity":"High","rules":["R13"],"build":{"omit":["Guests","Event"],"sheets":[{"name":"Sheet1","rows":[["a"]]}]},"expect":{"ok":false,"codes":["MISSING_SHEET_GUESTS","MISSING_SHEET_EVENT"]}},
-  {"id":"V-005","title":"Empty guest list is rejected","severity":"Critical","rules":["R13"],"kill":["K2"],"build":{"guestRows":[["guest_id","name","email","vip"]]},"expect":{"ok":false,"codes":["GUESTS_EMPTY"]}},
-  {"id":"V-006","title":"Guest with no email is rejected","severity":"Critical","rules":["R13"],"kill":["K2"],"build":{"patch":{"guests[1].email":""}},"expect":{"ok":false,"codes":["GUEST_EMAIL_EMPTY"]}},
-  {"id":"V-007","title":"Guest with malformed email is rejected","severity":"Critical","rules":["R13"],"build":{"patch":{"guests[0].email":"not-an-email"}},"expect":{"ok":false,"codes":["GUEST_EMAIL_INVALID"]}},
-  {"id":"V-008","title":"Event with no host email is rejected","severity":"Critical","rules":["R13"],"kill":["K2"],"build":{"patch":{"event.host_email":""}},"expect":{"ok":false,"codes":["HOST_EMAIL_EMPTY"]}},
-  {"id":"V-009","title":"Event with malformed host email is rejected","severity":"Critical","rules":["R13"],"build":{"patch":{"event.host_email":"host-at-company"}},"expect":{"ok":false,"codes":["HOST_EMAIL_INVALID"]}},
-  {"id":"V-010","title":"Empty guest_id is rejected","severity":"High","rules":["R13"],"build":{"patch":{"guests[2].guest_id":""}},"expect":{"ok":false,"codes":["GUEST_ID_EMPTY"]}},
-  {"id":"V-011","title":"Empty guest name is rejected","severity":"High","rules":["R13"],"build":{"patch":{"guests[0].name":""}},"expect":{"ok":false,"codes":["GUEST_NAME_EMPTY"]}},
-  {"id":"V-012","title":"Duplicate guest_id is rejected","severity":"High","rules":["R13"],"build":{"patch":{"guests[1].guest_id":"G001"}},"expect":{"ok":false,"codes":["GUEST_ID_DUPLICATE"]}},
-  {"id":"V-013","title":"Duplicate email (different case) is rejected","severity":"High","rules":["R13"],"build":{"patch":{"guests[1].email":"NEHA.JOSHI@example.com"}},"expect":{"ok":false,"codes":["GUEST_EMAIL_DUPLICATE"]}},
-  {"id":"V-014","title":"Unrecognised vip value is rejected","severity":"High","rules":["R13"],"build":{"patch":{"guests[0].vip":"maybe"}},"expect":{"ok":false,"codes":["VIP_INVALID"]}},
-  {"id":"V-015","title":"vip accepts y/N/TRUE/0 variants","severity":"High","rules":["R13"],"build":{"patch":{"guests[0].vip":"y","guests[1].vip":"N","guests[2].vip":"TRUE"}},"expect":{"ok":true,"vips":2}},
-  {"id":"V-016","title":"Blank vip is rejected","severity":"Low","rules":["R13"],"build":{"patch":{"guests[0].vip":""}},"expect":{"ok":false,"codes":["VIP_INVALID"]}},
-  {"id":"V-017","title":"Event sheet with no data row is rejected","severity":"Critical","rules":["R13"],"build":{"eventRows":[["event_id","event_name","venue_capacity","host_email","reminder_gap_minutes","rsvp_window_minutes"]]},"expect":{"ok":false,"codes":["EVENT_EMPTY"]}},
-  {"id":"V-018","title":"Event sheet with two rows is rejected","severity":"Critical","rules":["R13"],"build":{"addEventRows":[["EV-02","Other",10,"h@example.com",5,20]]},"expect":{"ok":false,"codes":["EVENT_MULTIPLE_ROWS"]}},
-  {"id":"V-019","title":"Empty event_id is rejected and subject falls back to NO-EVENT-ID","severity":"High","rules":["R13","R12"],"build":{"patch":{"event.event_id":""}},"expect":{"ok":false,"codes":["EVENT_ID_EMPTY"],"subjectEventId":"NO-EVENT-ID"}},
-  {"id":"V-020","title":"Empty event_name is rejected","severity":"High","rules":["R13"],"build":{"patch":{"event.event_name":""}},"expect":{"ok":false,"codes":["EVENT_NAME_EMPTY"]}},
-  {"id":"V-021","title":"Capacity 0 is rejected","severity":"High","rules":["R13","R5"],"build":{"patch":{"event.venue_capacity":0}},"expect":{"ok":false,"codes":["CAPACITY_INVALID"]}},
-  {"id":"V-022","title":"Negative capacity is rejected","severity":"High","rules":["R13","R5"],"build":{"patch":{"event.venue_capacity":-5}},"expect":{"ok":false,"codes":["CAPACITY_INVALID"]}},
-  {"id":"V-023","title":"Text capacity is rejected","severity":"High","rules":["R13"],"build":{"patch":{"event.venue_capacity":"sixty"}},"expect":{"ok":false,"codes":["CAPACITY_INVALID"]}},
-  {"id":"V-024","title":"Fractional capacity is rejected","severity":"High","rules":["R13"],"build":{"patch":{"event.venue_capacity":60.5}},"expect":{"ok":false,"codes":["CAPACITY_INVALID"]}},
-  {"id":"V-025","title":"Reminder gap 0 is rejected","severity":"High","rules":["R13","R2"],"build":{"patch":{"event.reminder_gap_minutes":0}},"expect":{"ok":false,"codes":["GAP_INVALID"]}},
-  {"id":"V-026","title":"Text window is rejected","severity":"High","rules":["R13","R9"],"build":{"patch":{"event.rsvp_window_minutes":"soon"}},"expect":{"ok":false,"codes":["WINDOW_INVALID"]}},
-  {"id":"V-027","title":"Window equal to gap is rejected","severity":"High","rules":["R13"],"build":{"patch":{"event.reminder_gap_minutes":15,"event.rsvp_window_minutes":15}},"expect":{"ok":false,"codes":["WINDOW_NOT_AFTER_GAP"]}},
-  {"id":"V-028","title":"Window under 2x gap warns but is accepted","severity":"High","rules":["R2"],"build":{"patch":{"event.reminder_gap_minutes":15,"event.rsvp_window_minutes":20}},"expect":{"ok":true,"codes":["WINDOW_LT_2X_GAP"]}},
-  {"id":"V-029","title":"Placeholder domains warn but are accepted","severity":"High","rules":["R14"],"build":{},"expect":{"ok":true,"codes":["PLACEHOLDER_DOMAIN"]}},
-  {"id":"V-030","title":"Capacity larger than guest count warns","severity":"Low","rules":["R13"],"build":{},"expect":{"ok":true,"codes":["CAPACITY_GT_GUESTS"]}},
-  {"id":"V-031","title":"More guests than seats warns","severity":"Low","rules":["R6"],"build":{"patch":{"event.venue_capacity":2}},"expect":{"ok":true,"codes":["GUESTS_GT_CAPACITY"]}},
-  {"id":"V-032","title":"CSV file is rejected as wrong type","severity":"Critical","rules":["R13"],"kill":["K10"],"build":{"raw":"guest_id,name,email,vip\nG1,A,a@b.com,Yes","filename":"guests.csv"},"expect":{"ok":false,"codes":["WRONG_FILE_TYPE"]}},
-  {"id":"V-033","title":"Text file renamed .xlsx is rejected","severity":"Critical","rules":["R13"],"kill":["K10"],"build":{"raw":"this is not an excel file","filename":"guests.xlsx"},"expect":{"ok":false,"codes":["NOT_XLSX"]}},
-  {"id":"V-034","title":"Truncated zip is rejected without crashing","severity":"Critical","rules":["R13"],"kill":["K10"],"build":{"rawBase64":"UEsDBAoAAAAAAAAAIQA=","filename":"broken.xlsx"},"expect":{"ok":false}},
-  {"id":"V-035","title":"Empty file is rejected","severity":"Critical","rules":["R13"],"kill":["K10"],"build":{"raw":"","filename":"empty.xlsx"},"expect":{"ok":false,"codes":["EMPTY_FILE"]}},
-  {"id":"V-036","title":"Fully blank rows are ignored","severity":"High","rules":["R13"],"build":{"addGuestRows":[["","","",""],[null,null,null,null]]},"expect":{"ok":true,"guests":3}},
-  {"id":"V-037","title":"Odd header casing and whitespace are tolerated","severity":"High","rules":["R13"],"build":{"guestHeader":[" Guest_ID ","NAME","Email "," VIP"],"eventHeader":[" EVENT_ID","Event_Name ","Venue_Capacity","HOST_EMAIL","Reminder_Gap_Minutes","RSVP_Window_Minutes"]},"expect":{"ok":true,"guests":3}},
-  {"id":"V-038","title":"Unicode names are accepted","severity":"Low","rules":["R13"],"build":{"patch":{"guests[0].name":"Ananya Sharma-Iyer ñ 李"}},"expect":{"ok":true,"guests":3}},
-  {"id":"V-039","title":"500-guest file is accepted","severity":"High","rules":["R22"],"build":{"genGuests":500},"expect":{"ok":true,"guests":500}},
-  {"id":"V-040","title":"501-guest file is rejected","severity":"High","rules":["R22"],"build":{"genGuests":501},"expect":{"ok":false,"codes":["TOO_MANY_GUESTS"]}},
-  {"id":"V-041","title":"Formula cell is flagged but value is used","severity":"High","rules":["R22"],"build":{"formulaCell":true},"expect":{"ok":true,"codes":["FORMULA_CELL"]}},
-  {"id":"V-042","title":"Extra sheets are ignored","severity":"Low","rules":["R13"],"build":{"sheets":[{"name":"Notes","rows":[["hello"]]}]},"expect":{"ok":true,"guests":3}},
-  {"id":"V-043","title":"Columns in a different order are accepted","severity":"High","rules":["R13"],"build":{"guestRows":[["email","vip","name","guest_id"],["a@example.com","Yes","Ann","G1"],["b@example.com","No","Bob","G2"]]},"expect":{"ok":true,"guests":2,"vips":1}},
-  {"id":"V-044","title":"Missing vip column is rejected","severity":"High","rules":["R13"],"build":{"guestRows":[["guest_id","name","email"],["G1","Ann","a@example.com"]]},"expect":{"ok":false,"codes":["MISSING_COLUMN"]}},
-  {"id":"V-045","title":"Missing rsvp_window_minutes column is rejected","severity":"High","rules":["R13"],"build":{"eventRows":[["event_id","event_name","venue_capacity","host_email","reminder_gap_minutes"],["EV-01","Dinner",60,"h@example.com",15]]},"expect":{"ok":false,"codes":["MISSING_COLUMN"]}},
-  {"id":"V-046","title":"Sheet names are matched case-insensitively","severity":"Low","rules":["R13"],"build":{"sheetNames":{"Guests":"guests","Event":"EVENT"}},"expect":{"ok":true,"guests":3}},
-  {"id":"V-047","title":"Numeric guest ids are accepted","severity":"Low","rules":["R13"],"build":{"patch":{"guests[0].guest_id":1001,"guests[1].guest_id":1002,"guests[2].guest_id":1003}},"expect":{"ok":true,"guests":3}},
-  {"id":"V-048","title":"Padded email is trimmed","severity":"Low","rules":["R13"],"build":{"patch":{"guests[0].email":"  neha.joshi@example.com  "}},"expect":{"ok":true,"guests":3}},
-  {"id":"V-049","title":"Every problem in a bad file is reported, not just the first","severity":"High","rules":["R13"],"build":{"patch":{"guests[0].email":"","guests[1].guest_id":"G001","event.host_email":""}},"expect":{"ok":false,"codes":["GUEST_EMAIL_EMPTY","GUEST_ID_DUPLICATE","HOST_EMAIL_EMPTY"]}},
-  {"id":"V-050","title":"Formula-looking text is treated as data","severity":"High","rules":["R22"],"build":{"patch":{"guests[0].name":"=HYPERLINK(\"http://evil\",\"x\")"}},"expect":{"ok":true,"guests":3}},
-  {"id":"V-051","title":"Reversed sheet order is accepted","severity":"Low","rules":["R13"],"build":{"sheetOrder":["Event","Guests"]},"expect":{"ok":true,"guests":3}},
-  {"id":"V-052","title":"Guest sheet with only blank rows is empty","severity":"High","rules":["R13"],"build":{"guestRows":[["guest_id","name","email","vip"],["","","",""]]},"expect":{"ok":false,"codes":["GUESTS_EMPTY"]}},
-  {"id":"V-053","title":"Email with consecutive dots is rejected","severity":"Low","rules":["R13"],"build":{"patch":{"guests[0].email":"a..b@example.com"}},"expect":{"ok":false,"codes":["GUEST_EMAIL_INVALID"]}},
-  {"id":"V-054","title":"Event id with a space is kept for subjects","severity":"Low","rules":["R12"],"build":{"patch":{"event.event_id":"EV 01"}},"expect":{"ok":true,"subjectEventId":"EV 01"}},
-  {"id":"V-055","title":"Host email on placeholder domain warns","severity":"Low","rules":["R14"],"build":{},"expect":{"ok":true,"codes":["PLACEHOLDER_DOMAIN"]}}
+ {
+  "id": "V-001",
+  "title": "Template-shaped file is accepted",
+  "severity": "Critical",
+  "rules": [
+   "R13"
+  ],
+  "build": {},
+  "expect": {
+   "ok": true,
+   "guests": 3,
+   "vips": 1
+  }
+ },
+ {
+  "id": "V-002",
+  "title": "Missing Guests sheet is rejected",
+  "severity": "Critical",
+  "rules": [
+   "R13"
+  ],
+  "kill": [
+   "K2",
+   "K10"
+  ],
+  "build": {
+   "omit": [
+    "Guests"
+   ]
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "MISSING_SHEET_GUESTS"
+   ]
+  }
+ },
+ {
+  "id": "V-003",
+  "title": "Missing Event sheet is rejected",
+  "severity": "Critical",
+  "rules": [
+   "R13"
+  ],
+  "kill": [
+   "K2",
+   "K10"
+  ],
+  "build": {
+   "omit": [
+    "Event"
+   ]
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "MISSING_SHEET_EVENT"
+   ]
+  }
+ },
+ {
+  "id": "V-004",
+  "title": "Both sheets missing reports both",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "omit": [
+    "Guests",
+    "Event"
+   ],
+   "sheets": [
+    {
+     "name": "Sheet1",
+     "rows": [
+      [
+       "a"
+      ]
+     ]
+    }
+   ]
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "MISSING_SHEET_GUESTS",
+    "MISSING_SHEET_EVENT"
+   ]
+  }
+ },
+ {
+  "id": "V-005",
+  "title": "Empty guest list is rejected",
+  "severity": "Critical",
+  "rules": [
+   "R13"
+  ],
+  "kill": [
+   "K2"
+  ],
+  "build": {
+   "guestRows": [
+    [
+     "guest_id",
+     "name",
+     "email",
+     "vip"
+    ]
+   ]
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "GUESTS_EMPTY"
+   ]
+  }
+ },
+ {
+  "id": "V-006",
+  "title": "Guest with no email is rejected",
+  "severity": "Critical",
+  "rules": [
+   "R13"
+  ],
+  "kill": [
+   "K2"
+  ],
+  "build": {
+   "patch": {
+    "guests[1].email": ""
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "GUEST_EMAIL_EMPTY"
+   ]
+  }
+ },
+ {
+  "id": "V-007",
+  "title": "Guest with malformed email is rejected",
+  "severity": "Critical",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "guests[0].email": "not-an-email"
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "GUEST_EMAIL_INVALID"
+   ]
+  }
+ },
+ {
+  "id": "V-008",
+  "title": "Event with no host email is rejected",
+  "severity": "Critical",
+  "rules": [
+   "R13"
+  ],
+  "kill": [
+   "K2"
+  ],
+  "build": {
+   "patch": {
+    "event.host_email": ""
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "HOST_EMAIL_EMPTY"
+   ]
+  }
+ },
+ {
+  "id": "V-009",
+  "title": "Event with malformed host email is rejected",
+  "severity": "Critical",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "event.host_email": "host-at-company"
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "HOST_EMAIL_INVALID"
+   ]
+  }
+ },
+ {
+  "id": "V-010",
+  "title": "Empty guest_id is rejected",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "guests[2].guest_id": ""
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "GUEST_ID_EMPTY"
+   ]
+  }
+ },
+ {
+  "id": "V-011",
+  "title": "Empty guest name is rejected",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "guests[0].name": ""
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "GUEST_NAME_EMPTY"
+   ]
+  }
+ },
+ {
+  "id": "V-012",
+  "title": "Duplicate guest_id is rejected",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "guests[1].guest_id": "G001"
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "GUEST_ID_DUPLICATE"
+   ]
+  }
+ },
+ {
+  "id": "V-013",
+  "title": "Duplicate email (different case) is rejected",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "guests[1].email": "NEHA.JOSHI@example.com"
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "GUEST_EMAIL_DUPLICATE"
+   ]
+  }
+ },
+ {
+  "id": "V-014",
+  "title": "Unrecognised vip value is rejected",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "guests[0].vip": "maybe"
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "VIP_INVALID"
+   ]
+  }
+ },
+ {
+  "id": "V-015",
+  "title": "vip accepts y/N/TRUE/0 variants",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "guests[0].vip": "y",
+    "guests[1].vip": "N",
+    "guests[2].vip": "TRUE"
+   }
+  },
+  "expect": {
+   "ok": true,
+   "vips": 2
+  }
+ },
+ {
+  "id": "V-016",
+  "title": "Blank vip is rejected",
+  "severity": "Low",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "guests[0].vip": ""
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "VIP_INVALID"
+   ]
+  }
+ },
+ {
+  "id": "V-017",
+  "title": "Event sheet with no data row is rejected",
+  "severity": "Critical",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "eventRows": [
+    [
+     "event_id",
+     "event_name",
+     "venue_capacity",
+     "host_email",
+     "reminder_gap_minutes",
+     "rsvp_window_minutes"
+    ]
+   ]
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "EVENT_EMPTY"
+   ]
+  }
+ },
+ {
+  "id": "V-018",
+  "title": "Event sheet with two rows is rejected",
+  "severity": "Critical",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "addEventRows": [
+    [
+     "EV-02",
+     "Other",
+     10,
+     "h@example.com",
+     5,
+     20
+    ]
+   ]
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "EVENT_MULTIPLE_ROWS"
+   ]
+  }
+ },
+ {
+  "id": "V-019",
+  "title": "Empty event_id is rejected and subject falls back to NO-EVENT-ID",
+  "severity": "High",
+  "rules": [
+   "R13",
+   "R12"
+  ],
+  "build": {
+   "patch": {
+    "event.event_id": ""
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "EVENT_ID_EMPTY"
+   ],
+   "subjectEventId": "NO-EVENT-ID"
+  }
+ },
+ {
+  "id": "V-020",
+  "title": "Empty event_name is rejected",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "event.event_name": ""
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "EVENT_NAME_EMPTY"
+   ]
+  }
+ },
+ {
+  "id": "V-021",
+  "title": "Capacity 0 is rejected",
+  "severity": "High",
+  "rules": [
+   "R13",
+   "R5"
+  ],
+  "build": {
+   "patch": {
+    "event.venue_capacity": 0
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "CAPACITY_INVALID"
+   ]
+  }
+ },
+ {
+  "id": "V-022",
+  "title": "Negative capacity is rejected",
+  "severity": "High",
+  "rules": [
+   "R13",
+   "R5"
+  ],
+  "build": {
+   "patch": {
+    "event.venue_capacity": -5
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "CAPACITY_INVALID"
+   ]
+  }
+ },
+ {
+  "id": "V-023",
+  "title": "Text capacity is rejected",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "event.venue_capacity": "sixty"
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "CAPACITY_INVALID"
+   ]
+  }
+ },
+ {
+  "id": "V-024",
+  "title": "Fractional capacity is rejected",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "event.venue_capacity": 60.5
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "CAPACITY_INVALID"
+   ]
+  }
+ },
+ {
+  "id": "V-025",
+  "title": "Reminder gap 0 is rejected",
+  "severity": "High",
+  "rules": [
+   "R13",
+   "R2"
+  ],
+  "build": {
+   "patch": {
+    "event.reminder_gap_minutes": 0
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "GAP_INVALID"
+   ]
+  }
+ },
+ {
+  "id": "V-026",
+  "title": "Text window is rejected",
+  "severity": "High",
+  "rules": [
+   "R13",
+   "R9"
+  ],
+  "build": {
+   "patch": {
+    "event.rsvp_window_minutes": "soon"
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "WINDOW_INVALID"
+   ]
+  }
+ },
+ {
+  "id": "V-027",
+  "title": "Window equal to gap is rejected",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "event.reminder_gap_minutes": 15,
+    "event.rsvp_window_minutes": 15
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "WINDOW_NOT_AFTER_GAP"
+   ]
+  }
+ },
+ {
+  "id": "V-028",
+  "title": "Window under 2x gap warns but is accepted",
+  "severity": "High",
+  "rules": [
+   "R2"
+  ],
+  "build": {
+   "patch": {
+    "event.reminder_gap_minutes": 15,
+    "event.rsvp_window_minutes": 20
+   }
+  },
+  "expect": {
+   "ok": true,
+   "codes": [
+    "WINDOW_LT_2X_GAP"
+   ]
+  }
+ },
+ {
+  "id": "V-029",
+  "title": "Placeholder domains warn but are accepted",
+  "severity": "High",
+  "rules": [
+   "R14"
+  ],
+  "build": {},
+  "expect": {
+   "ok": true,
+   "codes": [
+    "PLACEHOLDER_DOMAIN"
+   ]
+  }
+ },
+ {
+  "id": "V-030",
+  "title": "Capacity larger than guest count warns",
+  "severity": "Low",
+  "rules": [
+   "R13"
+  ],
+  "build": {},
+  "expect": {
+   "ok": true,
+   "codes": [
+    "CAPACITY_GT_GUESTS"
+   ]
+  }
+ },
+ {
+  "id": "V-031",
+  "title": "More guests than seats warns",
+  "severity": "Low",
+  "rules": [
+   "R6"
+  ],
+  "build": {
+   "patch": {
+    "event.venue_capacity": 2
+   }
+  },
+  "expect": {
+   "ok": true,
+   "codes": [
+    "GUESTS_GT_CAPACITY"
+   ]
+  }
+ },
+ {
+  "id": "V-032",
+  "title": "CSV file is rejected as wrong type",
+  "severity": "Critical",
+  "rules": [
+   "R13"
+  ],
+  "kill": [
+   "K10"
+  ],
+  "build": {
+   "raw": "guest_id,name,email,vip\nG1,A,a@b.com,Yes",
+   "filename": "guests.csv"
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "WRONG_FILE_TYPE"
+   ]
+  }
+ },
+ {
+  "id": "V-033",
+  "title": "Text file renamed .xlsx is rejected",
+  "severity": "Critical",
+  "rules": [
+   "R13"
+  ],
+  "kill": [
+   "K10"
+  ],
+  "build": {
+   "raw": "this is not an excel file",
+   "filename": "guests.xlsx"
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "NOT_XLSX"
+   ]
+  }
+ },
+ {
+  "id": "V-034",
+  "title": "Truncated zip is rejected without crashing",
+  "severity": "Critical",
+  "rules": [
+   "R13"
+  ],
+  "kill": [
+   "K10"
+  ],
+  "build": {
+   "rawBase64": "UEsDBAoAAAAAAAAAIQA=",
+   "filename": "broken.xlsx"
+  },
+  "expect": {
+   "ok": false
+  }
+ },
+ {
+  "id": "V-035",
+  "title": "Empty file is rejected",
+  "severity": "Critical",
+  "rules": [
+   "R13"
+  ],
+  "kill": [
+   "K10"
+  ],
+  "build": {
+   "raw": "",
+   "filename": "empty.xlsx"
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "EMPTY_FILE"
+   ]
+  }
+ },
+ {
+  "id": "V-036",
+  "title": "Fully blank rows are ignored",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "addGuestRows": [
+    [
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     null,
+     null,
+     null,
+     null
+    ]
+   ]
+  },
+  "expect": {
+   "ok": true,
+   "guests": 3
+  }
+ },
+ {
+  "id": "V-037",
+  "title": "Odd header casing and whitespace are tolerated",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "guestHeader": [
+    " Guest_ID ",
+    "NAME",
+    "Email ",
+    " VIP"
+   ],
+   "eventHeader": [
+    " EVENT_ID",
+    "Event_Name ",
+    "Venue_Capacity",
+    "HOST_EMAIL",
+    "Reminder_Gap_Minutes",
+    "RSVP_Window_Minutes"
+   ]
+  },
+  "expect": {
+   "ok": true,
+   "guests": 3
+  }
+ },
+ {
+  "id": "V-038",
+  "title": "Unicode names are accepted",
+  "severity": "Low",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "guests[0].name": "Ananya Sharma-Iyer ñ 李"
+   }
+  },
+  "expect": {
+   "ok": true,
+   "guests": 3
+  }
+ },
+ {
+  "id": "V-039",
+  "title": "500-guest file is accepted",
+  "severity": "High",
+  "rules": [
+   "R22"
+  ],
+  "build": {
+   "genGuests": 500
+  },
+  "expect": {
+   "ok": true,
+   "guests": 500
+  }
+ },
+ {
+  "id": "V-040",
+  "title": "501-guest file is rejected",
+  "severity": "High",
+  "rules": [
+   "R22"
+  ],
+  "build": {
+   "genGuests": 501
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "TOO_MANY_GUESTS"
+   ]
+  }
+ },
+ {
+  "id": "V-041",
+  "title": "Formula cell is flagged but value is used",
+  "severity": "High",
+  "rules": [
+   "R22"
+  ],
+  "build": {
+   "formulaCell": true
+  },
+  "expect": {
+   "ok": true,
+   "codes": [
+    "FORMULA_CELL"
+   ]
+  }
+ },
+ {
+  "id": "V-042",
+  "title": "Extra sheets are ignored",
+  "severity": "Low",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "sheets": [
+    {
+     "name": "Notes",
+     "rows": [
+      [
+       "hello"
+      ]
+     ]
+    }
+   ]
+  },
+  "expect": {
+   "ok": true,
+   "guests": 3
+  }
+ },
+ {
+  "id": "V-043",
+  "title": "Columns in a different order are accepted",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "guestRows": [
+    [
+     "email",
+     "vip",
+     "name",
+     "guest_id"
+    ],
+    [
+     "a@example.com",
+     "Yes",
+     "Ann",
+     "G1"
+    ],
+    [
+     "b@example.com",
+     "No",
+     "Bob",
+     "G2"
+    ]
+   ]
+  },
+  "expect": {
+   "ok": true,
+   "guests": 2,
+   "vips": 1
+  }
+ },
+ {
+  "id": "V-044",
+  "title": "Missing vip column is rejected",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "guestRows": [
+    [
+     "guest_id",
+     "name",
+     "email"
+    ],
+    [
+     "G1",
+     "Ann",
+     "a@example.com"
+    ]
+   ]
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "MISSING_COLUMN"
+   ]
+  }
+ },
+ {
+  "id": "V-045",
+  "title": "Missing rsvp_window_minutes column is rejected",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "eventRows": [
+    [
+     "event_id",
+     "event_name",
+     "venue_capacity",
+     "host_email",
+     "reminder_gap_minutes"
+    ],
+    [
+     "EV-01",
+     "Dinner",
+     60,
+     "h@example.com",
+     15
+    ]
+   ]
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "MISSING_COLUMN"
+   ]
+  }
+ },
+ {
+  "id": "V-046",
+  "title": "Sheet names are matched case-insensitively",
+  "severity": "Low",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "sheetNames": {
+    "Guests": "guests",
+    "Event": "EVENT"
+   }
+  },
+  "expect": {
+   "ok": true,
+   "guests": 3
+  }
+ },
+ {
+  "id": "V-047",
+  "title": "Numeric guest ids are accepted",
+  "severity": "Low",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "guests[0].guest_id": 1001,
+    "guests[1].guest_id": 1002,
+    "guests[2].guest_id": 1003
+   }
+  },
+  "expect": {
+   "ok": true,
+   "guests": 3
+  }
+ },
+ {
+  "id": "V-048",
+  "title": "Padded email is trimmed",
+  "severity": "Low",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "guests[0].email": "  neha.joshi@example.com  "
+   }
+  },
+  "expect": {
+   "ok": true,
+   "guests": 3
+  }
+ },
+ {
+  "id": "V-049",
+  "title": "Every problem in a bad file is reported, not just the first",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "guests[0].email": "",
+    "guests[1].guest_id": "G001",
+    "event.host_email": ""
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "GUEST_EMAIL_EMPTY",
+    "GUEST_ID_DUPLICATE",
+    "HOST_EMAIL_EMPTY"
+   ]
+  }
+ },
+ {
+  "id": "V-050",
+  "title": "Formula-looking text is treated as data",
+  "severity": "High",
+  "rules": [
+   "R22"
+  ],
+  "build": {
+   "patch": {
+    "guests[0].name": "=HYPERLINK(\"http://evil\",\"x\")"
+   }
+  },
+  "expect": {
+   "ok": true,
+   "guests": 3
+  }
+ },
+ {
+  "id": "V-051",
+  "title": "Reversed sheet order is accepted",
+  "severity": "Low",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "sheetOrder": [
+    "Event",
+    "Guests"
+   ]
+  },
+  "expect": {
+   "ok": true,
+   "guests": 3
+  }
+ },
+ {
+  "id": "V-052",
+  "title": "Guest sheet with only blank rows is empty",
+  "severity": "High",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "guestRows": [
+    [
+     "guest_id",
+     "name",
+     "email",
+     "vip"
+    ],
+    [
+     "",
+     "",
+     "",
+     ""
+    ]
+   ]
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "GUESTS_EMPTY"
+   ]
+  }
+ },
+ {
+  "id": "V-053",
+  "title": "Email with consecutive dots is rejected",
+  "severity": "Low",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "guests[0].email": "a..b@example.com"
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "GUEST_EMAIL_INVALID"
+   ]
+  }
+ },
+ {
+  "id": "V-054",
+  "title": "Event id with a space is kept for subjects",
+  "severity": "Low",
+  "rules": [
+   "R12"
+  ],
+  "build": {
+   "patch": {
+    "event.event_id": "EV 01"
+   }
+  },
+  "expect": {
+   "ok": true,
+   "subjectEventId": "EV 01"
+  }
+ },
+ {
+  "id": "V-055",
+  "title": "Host email on placeholder domain warns",
+  "severity": "Low",
+  "rules": [
+   "R14"
+  ],
+  "build": {},
+  "expect": {
+   "ok": true,
+   "codes": [
+    "PLACEHOLDER_DOMAIN"
+   ]
+  }
+ },
+ {
+  "id": "V-056",
+  "title": "Fractional minutes are accepted (1.5 min window, 0.33 min = 20 s reminder gap)",
+  "severity": "High",
+  "rules": [
+   "R13",
+   "R2"
+  ],
+  "build": {
+   "patch": {
+    "event.reminder_gap_minutes": 0.33,
+    "event.rsvp_window_minutes": 1.5
+   }
+  },
+  "expect": {
+   "ok": true,
+   "codes": []
+  }
+ },
+ {
+  "id": "V-057",
+  "title": "Gap below 15 seconds is rejected",
+  "severity": "Low",
+  "rules": [
+   "R13"
+  ],
+  "build": {
+   "patch": {
+    "event.reminder_gap_minutes": 0.1
+   }
+  },
+  "expect": {
+   "ok": false,
+   "codes": [
+    "GAP_INVALID"
+   ]
+  }
+ }
 ]

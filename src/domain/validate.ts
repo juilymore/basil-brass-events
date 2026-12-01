@@ -25,6 +25,13 @@ function cellStr(v: unknown): string {
   return String(v).replace(/\u00a0/g, " ").trim();
 }
 
+/** Minutes may be fractional (1.5 = 90 s, 0.33 = 20 s); at least 15 seconds, at most one week, two decimals. */
+function parsePositiveMinutes(raw: string): number | null {
+  if (!/^\d+(\.\d{1,2})?$/.test(raw.trim())) return null;
+  const n = Number(raw);
+  return n >= 0.25 && n <= 10080 ? n : null;
+}
+
 function parsePositiveInt(raw: string): number | null {
   if (!/^\d+(\.0+)?$/.test(raw.trim())) return null;
   const n = Number(raw);
@@ -136,11 +143,11 @@ function validateInner(input: Buffer | Uint8Array, filename: string): Validation
       else if (!isValidEmail(host)) issues.push(issue("error", "Event", r.row, "host_email", "HOST_EMAIL_INVALID", `host_email "${host}" is not a valid email address.`, "Enter a valid address such as host@yourdomain.com."));
       else hostEmail = host;
       const cap = parsePositiveInt(get("venue_capacity"));
-      const gap = parsePositiveInt(get("reminder_gap_minutes"));
-      const win = parsePositiveInt(get("rsvp_window_minutes"));
+      const gap = parsePositiveMinutes(get("reminder_gap_minutes"));
+      const win = parsePositiveMinutes(get("rsvp_window_minutes"));
       if (cap === null) issues.push(issue("error", "Event", r.row, "venue_capacity", "CAPACITY_INVALID", `venue_capacity "${get("venue_capacity")}" must be a positive whole number.`, "Enter the number of seats, e.g. 60."));
-      if (gap === null) issues.push(issue("error", "Event", r.row, "reminder_gap_minutes", "GAP_INVALID", `reminder_gap_minutes "${get("reminder_gap_minutes")}" must be a positive whole number.`, "Enter minutes between reminders, e.g. 15."));
-      if (win === null) issues.push(issue("error", "Event", r.row, "rsvp_window_minutes", "WINDOW_INVALID", `rsvp_window_minutes "${get("rsvp_window_minutes")}" must be a positive whole number.`, "Enter minutes the RSVP window stays open, e.g. 45."));
+      if (gap === null) issues.push(issue("error", "Event", r.row, "reminder_gap_minutes", "GAP_INVALID", `reminder_gap_minutes "${get("reminder_gap_minutes")}" must be a positive number of minutes (at least 0.25).`, "Enter minutes between reminders, e.g. 15 (decimals are fine: 0.5 = 30 seconds)."));
+      if (win === null) issues.push(issue("error", "Event", r.row, "rsvp_window_minutes", "WINDOW_INVALID", `rsvp_window_minutes "${get("rsvp_window_minutes")}" must be a positive number of minutes (at least 0.25).`, "Enter minutes the RSVP window stays open, e.g. 45 (decimals are fine: 1.5 = 90 seconds)."));
       if (gap !== null && win !== null) {
         if (win <= gap) issues.push(issue("error", "Event", r.row, "rsvp_window_minutes", "WINDOW_NOT_AFTER_GAP", `rsvp_window_minutes (${win}) must be greater than reminder_gap_minutes (${gap}), otherwise no reminder can be sent before the window closes.`, "Make the window longer than the reminder gap."));
         else if (win < 2 * gap) issues.push(issue("warning", "Event", r.row, "rsvp_window_minutes", "WINDOW_LT_2X_GAP", `The window (${win} min) is shorter than 2 x the reminder gap (${2 * gap} min), so the second reminder will never be sent.`, "Lengthen the window if you want two reminders."));

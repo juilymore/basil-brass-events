@@ -1,5 +1,5 @@
 import {
-  pgTable, text, integer, boolean, timestamp, jsonb, serial, index, check, primaryKey,
+  pgTable, text, integer, real, boolean, timestamp, jsonb, serial, index, check, primaryKey,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -11,8 +11,8 @@ export const events = pgTable("events", {
   name: text("name").notNull().default("Untitled event"),
   capacity: integer("capacity"),
   hostEmail: text("host_email"),
-  reminderGapMin: integer("reminder_gap_min"),
-  windowMin: integer("window_min"),
+  reminderGapMin: real("reminder_gap_min"),
+  windowMin: real("window_min"),
   status: text("status").notNull().default("Details received"),
   hostNote: text("host_note"),
   uploaderEmail: text("uploader_email"),
