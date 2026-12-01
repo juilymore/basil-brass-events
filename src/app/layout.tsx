@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: "RSVP and headcount agent: upload a guest list, get a reliable headcount and dietary summary back.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   const sha = (process.env.VERCEL_GIT_COMMIT_SHA ?? "dev").slice(0, 7);
   return (
     <html lang="en" className={`${manrope.variable} ${archivo.variable} ${spaceMono.variable} h-full antialiased`}>
