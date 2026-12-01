@@ -48,11 +48,14 @@ const ai = () => {
 export const buildPrompt = (eventName: string, guestId: string, text: string) =>
   `Event: ${eventName}\nGuest id: ${guestId}\n<guest_reply>\n${text}\n</guest_reply>`;
 
+/** Preferred model first, then fallbacks: models get retired for new keys or run hot, and a reply must still be read. */
+const modelChain = () => [...new Set([process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.1-flash-lite", "gemini-2.5-flash"].filter(Boolean) as string[])];
+
 async function callGemini(eventName: string, guestId: string, text: string): Promise<Understanding> {
   const prompt = buildPrompt(eventName, guestId, text);
-  const run = async () => {
+  const run = async (model: string) => {
     const res = await ai().models.generateContent({
-      model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+      model,
       contents: prompt,
       config: {
         systemInstruction: SYSTEM,
@@ -86,7 +89,17 @@ async function callGemini(eventName: string, guestId: string, text: string): Pro
     const parsed = schema.parse(JSON.parse(res.text ?? ""));
     return parsed;
   };
-  const p = await withBackoff(run, { retries: 3, baseMs: 1000 });
+  let p: z.infer<typeof schema> | undefined;
+  let lastErr: unknown;
+  for (const model of modelChain()) {
+    try { p = await withBackoff(() => run(model), { retries: 1, baseMs: 800 }); break; }
+    catch (e) {
+      lastErr = e;
+      // a rejected key will not be fixed by another model: stop and let the caller fall back to the offline reader
+      if (/API key not valid|API_KEY_INVALID|UNAUTHENTICATED|PERMISSION_DENIED/i.test((e as Error).message ?? "")) throw e;
+    }
+  }
+  if (!p) throw lastErr instanceof Error ? lastErr : new Error("gemini unavailable");
   return {
     intent: p.intent, plus_ones: p.plus_ones, plus_ones_unclear: p.plus_ones_unclear,
     people: p.people.map((x) => ({
