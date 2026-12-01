@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Button, Card } from "./ui";
+import { FileSpreadsheet, PartyPopper, Upload } from "lucide-react";
+import { Button, Card, primaryLinkClass, SectionLabel } from "./ui";
 
 type Issue = { severity: "error" | "warning"; sheet: string | null; row: number | null; column: string | null; code: string; message: string; how_to_fix: string };
 type Res = {
@@ -16,7 +17,7 @@ function IssueList({ issues, kind }: { issues: Issue[]; kind: "error" | "warning
   if (!list.length) return null;
   const err = kind === "error";
   return (
-    <div className={`rounded-xl border p-4 ${err ? "border-[#d9a08f] bg-[#f9e6df] dark:border-[#7a4638] dark:bg-[#3a2420]" : "border-brass/40 bg-brass/10"}`}>
+    <div className={`rounded-xl border p-4 ${err ? "border-pink/50 bg-pink/10" : "border-brass/40 bg-brass/10"}`}>
       <p className="font-medium">{err ? `${list.length} problem${list.length > 1 ? "s" : ""} to fix` : `${list.length} warning${list.length > 1 ? "s" : ""} (not blocking)`}</p>
       <ul className="mt-2 space-y-2 text-sm">
         {list.map((i, n) => (
@@ -65,7 +66,8 @@ export default function UploadForm() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="font-serif text-4xl text-heading">New event</h1>
+      <SectionLabel n="Step 1">Upload</SectionLabel>
+      <h1 className="mt-4 font-serif text-4xl text-heading sm:text-5xl">New event</h1>
       <p className="mt-1 text-muted">Upload the Excel file for one event. We check it first and only then email your guests.</p>
 
       <div className="mt-6 space-y-5">
@@ -75,11 +77,12 @@ export default function UploadForm() {
           className={`grid place-items-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition ${drag ? "border-brass bg-brass/10" : "border-line bg-surface"}`}
         >
           <div>
+            <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-green/15 text-green" aria-hidden>{file ? <FileSpreadsheet size={22} /> : <Upload size={22} />}</span>
             <p className="font-serif text-xl text-heading">{file ? file.name : "Drop your .xlsx here"}</p>
             <p className="mt-1 text-sm text-muted">{file ? `${(file.size / 1024).toFixed(1)} KB` : "or choose a file. Max 2 MB, up to 500 guests."}</p>
             <div className="mt-4 flex flex-wrap justify-center gap-3">
               <Button variant="ghost" onClick={() => input.current?.click()}>Choose file</Button>
-              <a href="/api/template" className="inline-flex items-center rounded-xl border border-line px-4 py-2.5 text-sm hover:border-brass">Download template</a>
+              <a href="/api/template" className="eyebrow inline-flex items-center gap-2 rounded-[0.2rem] border border-ink/30 px-5 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-brass hover:bg-brass/10"><FileSpreadsheet size={14} aria-hidden /> Download template</a>
             </div>
             <input ref={input} type="file" accept=".xlsx" className="sr-only" aria-label="Excel file" onChange={(e) => pick(e.target.files?.[0])} />
           </div>
@@ -102,7 +105,7 @@ export default function UploadForm() {
           <Button onClick={() => send(true)} disabled={!file || busy}>{busy ? "Checking..." : "Check file"}</Button>
         </div>
 
-        {netErr && <div role="alert" className="rounded-xl border border-[#d9a08f] bg-[#f9e6df] px-4 py-3 text-sm text-[#7a2e1b] dark:bg-[#3a2420] dark:text-[#f3c8bb]">{netErr}</div>}
+        {netErr && <div role="alert" className="rounded-xl border border-pink/50 bg-pink/10 px-4 py-3 text-sm text-[#8d1f42] dark:text-[#f6c2d1]">{netErr}</div>}
 
         {res && (
           <div className="space-y-4" aria-live="polite">
@@ -127,7 +130,7 @@ export default function UploadForm() {
                 <p className="font-serif text-2xl text-heading">Invitations are on their way</p>
                 <p className="mt-1 text-sm text-muted">{res.message}</p>
                 {res.superseded_run && <p className="mt-2 text-sm">An earlier run of {res.event_id} was replaced by this upload.</p>}
-                <Link href={`/events/${res.run_id}`} className="mt-4 inline-flex rounded-xl bg-[#1f3d2b] px-4 py-2.5 text-sm font-medium text-[#faf6ee] dark:bg-[#c9a56a] dark:text-[#0f1a14]">Open the event</Link>
+                <Link href={`/events/${res.run_id}`} className={`${primaryLinkClass} mt-4`}><PartyPopper size={14} aria-hidden /> Open the event</Link>
               </Card>
             )}
           </div>

@@ -1,5 +1,14 @@
 import EventsList from "@/components/EventsList";
+import Hero from "@/components/Hero";
+import { Page } from "@/components/ui";
 
 export default function Home() {
-  return <EventsList />;
+  return (
+    <>
+      <Hero />
+      <Page>
+        <EventsList />
+      </Page>
+    </>
+  );
 }

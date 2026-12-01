@@ -11,13 +11,16 @@ export const firstName = (name: string) => (name.trim().split(/\s+/)[0] || "ther
 const tag = (eventId: string) => `[${eventId}]`;
 const sig = "Basil & Brass Events";
 
+const logoUrl = () => `${(process.env.APP_BASE_URL || "https://basil-brass-events-teal.vercel.app").replace(/\/$/, "")}/logo.png`;
+
 function wrap(title: string, bodyHtml: string): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title></head>
 <body style="margin:0;padding:0;background:#FAF6EE;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF6EE;"><tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
 <tr><td style="height:3px;background:#B08D57;font-size:0;line-height:0;">&nbsp;</td></tr>
-<tr><td style="padding:24px 4px 8px 4px;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:30px;color:#1F3D2B;">${esc(title)}</td></tr>
+<tr><td style="padding:18px 4px 0 4px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:10px;"><img src="${logoUrl()}" width="40" height="40" alt="" style="display:block;border:0;border-radius:6px;"></td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#1F3D2B;font-weight:700;">Basil &amp; Brass Events</td></tr></table></td></tr>
+<tr><td style="padding:20px 4px 8px 4px;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:30px;color:#1F3D2B;">${esc(title)}</td></tr>
 <tr><td style="padding:4px 4px 24px 4px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#1B1B18;">${bodyHtml}
 <p style="margin:24px 0 0 0;color:#1F3D2B;">Warmly,<br><strong>${esc(sig)}</strong></p></td></tr>
 </table></td></tr></table></body></html>`;

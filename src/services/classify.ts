@@ -33,8 +33,16 @@ Rules:
 - Understand English, Hindi/Hinglish, typos and emoji.
 - confidence 0..1. what_is_unclear: subset of ["attendance","plus_ones"].`;
 
-let client: GoogleGenAI | null = null;
-const ai = () => (client ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY ?? "" }));
+let client: { key: string; base: string; c: GoogleGenAI } | null = null;
+/** GEMINI_BASE_URL is only used by tests to simulate an unreachable service. */
+const ai = () => {
+  const key = process.env.GEMINI_API_KEY ?? "";
+  const base = process.env.GEMINI_BASE_URL ?? "";
+  if (!client || client.key !== key || client.base !== base) {
+    client = { key, base, c: new GoogleGenAI({ apiKey: key, ...(base ? { httpOptions: { baseUrl: base } } : {}) }) };
+  }
+  return client.c;
+};
 
 /** Only the event name, guest id and the reply text ever reach the model (R20: no names, no emails). */
 export const buildPrompt = (eventName: string, guestId: string, text: string) =>
@@ -133,6 +141,13 @@ export async function understandReply(text: string, ctx: { eventName: string; gu
     const u = await callGemini(ctx.eventName, ctx.guestId, t.slice(0, 3000));
     return applyBackstops(u, t);
   } catch (e) {
-    throw new ClassifierUnavailable((e as Error).message);
+    const msg = (e as Error).message ?? "";
+    // A rejected key / permission problem will never fix itself on retry: read the reply with the offline
+    // classifier instead of leaving it stuck. Transient failures (429, 5xx, timeouts) still wait for the next tick.
+    if (/API key not valid|API_KEY_INVALID|UNAUTHENTICATED|PERMISSION_DENIED|"code":\s*(400|401|403)/i.test(msg)) {
+      const u = applyBackstops(heuristicUnderstand(t), t);
+      return { ...u, flags: [...(u.flags ?? []), "llm_auth_failed_fallback"] };
+    }
+    throw new ClassifierUnavailable(msg);
   }
 }

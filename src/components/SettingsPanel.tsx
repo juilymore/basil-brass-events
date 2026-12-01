@@ -17,7 +17,7 @@ type Unmatched = { unmatched: { id: number; from: string; subject: string; recei
 function Row({ label, ok, detail }: { label: string; ok: boolean | null; detail: React.ReactNode }) {
   return (
     <li className="flex items-start justify-between gap-4 border-b border-line/70 py-3 last:border-0">
-      <div className="flex items-center gap-3"><span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${ok === null ? "bg-line" : ok ? "bg-[#3c8a5a]" : "bg-[#c4553a]"}`} /><span className="font-medium">{label}</span></div>
+      <div className="flex items-center gap-3"><span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${ok === null ? "bg-line" : ok ? "bg-green" : "bg-pink"}`} /><span className="font-medium">{label}</span></div>
       <span className="text-right text-sm text-muted">{detail}</span>
     </li>
   );

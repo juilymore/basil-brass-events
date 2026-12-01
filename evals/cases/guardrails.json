@@ -256,5 +256,14 @@
    "R21"
   ],
   "kind": "classifier_outage"
+ },
+ {
+  "id": "G-017",
+  "title": "A rejected Gemini key falls back to offline reading; the reply is not stuck",
+  "severity": "High",
+  "rules": [
+   "R21"
+  ],
+  "kind": "classifier_badkey"
  }
 ]

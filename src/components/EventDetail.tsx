@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { BellRing, CalendarCheck, ChefHat, ClipboardList, Hourglass, LayoutDashboard, Mail, MailCheck, ScrollText, UserX, Users, UtensilsCrossed } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { countdown, fmtIST, useLive, useNow } from "@/lib/client";
-import { Button, Card, Empty, ErrorNote, Skeleton, StateChip, StatusChip, VipBadge } from "./ui";
+import { Button, Card, Empty, ErrorNote, SectionLabel, Skeleton, StateChip, StatusChip, VipBadge } from "./ui";
 
 type Issue = { severity: string; sheet: string | null; row: number | null; column: string | null; code: string; message: string; how_to_fix: string };
 type Guest = {
@@ -22,6 +23,7 @@ type Detail = {
 };
 
 const TABS = ["Overview", "Guests", "Emails", "Escalations", "Final", "Audit"] as const;
+const TAB_ICON = { Overview: LayoutDashboard, Guests: Users, Emails: Mail, Escalations: BellRing, Final: UtensilsCrossed, Audit: ScrollText } as const;
 type Tab = (typeof TABS)[number];
 
 export default function EventDetail() {
@@ -39,8 +41,9 @@ export default function EventDetail() {
       <Link href="/" className="text-sm text-muted hover:underline">&larr; All events</Link>
       <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-serif text-4xl text-heading">{ev.name}</h1>
-          <p className="mt-1 text-sm text-muted">{ev.event_id} &middot; {ev.capacity ?? "-"} seats &middot; host {ev.host_email || "-"}</p>
+          <SectionLabel>{ev.event_id}</SectionLabel>
+          <h1 className="mt-3 font-serif text-4xl text-heading sm:text-5xl">{ev.name}</h1>
+          <p className="mt-2 text-sm text-muted">{ev.capacity ?? "-"} seats &middot; host {ev.host_email || "-"}</p>
         </div>
         <div className="text-right">
           <StatusChip status={ev.status} />
@@ -48,12 +51,12 @@ export default function EventDetail() {
         </div>
       </div>
       {ev.archived && <p className="mt-3 rounded-xl border border-brass/40 bg-brass/10 px-4 py-2 text-sm">This run was replaced by a newer upload of the same event ID and is no longer active.</p>}
-      {ev.flagged && <p className="mt-3 rounded-xl border border-[#d9a08f] bg-[#f9e6df] px-4 py-2 text-sm text-[#7a2e1b] dark:bg-[#3a2420] dark:text-[#f3c8bb]">Flagged: {ev.flagged}. The final email was not sent.</p>}
+      {ev.flagged && <p className="mt-3 rounded-xl border border-pink/50 bg-pink/10 px-4 py-2 text-sm text-[#8d1f42] dark:text-[#f6c2d1]">Flagged: {ev.flagged}. The final email was not sent.</p>}
 
       <div role="tablist" aria-label="Event sections" className="mt-6 flex gap-1 overflow-x-auto border-b border-line">
         {TABS.map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-            className={`whitespace-nowrap border-b-2 px-4 py-2.5 text-sm transition ${tab === t ? "border-brass font-medium text-heading" : "border-transparent text-muted hover:text-ink"}`}>{t}</button>
+            className={`eyebrow inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 transition-colors duration-150 ${tab === t ? "border-brass text-heading" : "border-transparent text-muted hover:text-ink"}`}>{(() => { const I = TAB_ICON[t]; return <I size={13} aria-hidden />; })()}{t}</button>
         ))}
       </div>
 
@@ -69,8 +72,14 @@ export default function EventDetail() {
   );
 }
 
-function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
-  return <Card className="!p-4"><p className="text-xs uppercase tracking-wide text-muted">{label}</p><p className="mt-1 font-serif text-3xl text-heading tabular-nums">{value}</p>{sub && <p className="text-xs text-muted">{sub}</p>}</Card>;
+function Stat({ label, value, sub, Icon }: { label: string; value: React.ReactNode; sub?: string; Icon?: React.ComponentType<{ size?: number; "aria-hidden"?: boolean }> }) {
+  return (
+    <Card className="lift !p-4">
+      <div className="flex items-center justify-between"><p className="eyebrow text-muted">{label}</p>{Icon && <span className="text-green"><Icon size={16} aria-hidden /></span>}</div>
+      <p className="mt-2 font-serif text-4xl text-heading tabular-nums">{value}</p>
+      {sub && <p className="text-xs text-muted">{sub}</p>}
+    </Card>
+  );
 }
 
 function Overview({ d, now }: { d: Detail; now: number }) {
@@ -90,17 +99,17 @@ function Overview({ d, now }: { d: Detail; now: number }) {
   return (
     <div className="space-y-6">
       {errors.length > 0 && (
-        <Card className="border-[#d9a08f]">
+        <Card className="border-pink/50">
           <p className="font-serif text-xl text-heading">Missing details - the host has been told</p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{errors.map((i, n) => <li key={n}>{[i.sheet, i.row ? `row ${i.row}` : null, i.column].filter(Boolean).join(" / ")}: {i.message} <span className="text-muted">{i.how_to_fix}</span></li>)}</ul>
           <Link href="/events/new" className="mt-3 inline-block text-sm underline">Upload a corrected file</Link>
         </Card>
       )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Replied" value={`${c.total - c.invited_no_reply}/${c.total}`} />
-        <Stat label="Attending so far" value={c.provisional_seats} sub="seats incl. plus-ones" />
-        <Stat label="Declined / opted out" value={c.declined + c.opted_out} />
-        <Stat label="Awaiting reply" value={c.invited_no_reply + c.clarifying} />
+        <Stat label="Replied" value={`${c.total - c.invited_no_reply}/${c.total}`} Icon={MailCheck} />
+        <Stat label="Attending so far" value={c.provisional_seats} sub="seats incl. plus-ones" Icon={UtensilsCrossed} />
+        <Stat label="Declined / opted out" value={c.declined + c.opted_out} Icon={UserX} />
+        <Stat label="Awaiting reply" value={c.invited_no_reply + c.clarifying} Icon={Hourglass} />
       </div>
       <Card>
         <p className="font-serif text-xl text-heading">Timeline</p>
@@ -205,9 +214,9 @@ function Emails({ id }: { id: string }) {
           <ul className="space-y-2">{data.outbound.map((o) => (
             <li key={o.id} className="rounded-xl border border-line bg-surface p-3 text-sm">
               <div className="flex items-start justify-between gap-3"><p className="min-w-0 break-words font-medium">{o.subject}</p>
-                <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs ${o.status === "sent" ? "bg-[#dfe9dc] text-[#1f3d2b]" : o.status === "failed" || o.status === "blocked" ? "bg-[#f6dcd3] text-[#7a2e1b]" : "bg-[#f1e6c8] text-[#6b4f12]"}`}>{o.status}</span></div>
+                <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs ${o.status === "sent" ? "bg-green/20 text-[#183d2b] dark:text-[#cfe8d8]" : o.status === "failed" || o.status === "blocked" ? "bg-pink/15 text-[#8d1f42] dark:text-[#f6c2d1]" : "bg-brass/25 text-[#6b4306] dark:text-[#f6dba0]"}`}>{o.status}</span></div>
               <p className="text-xs text-muted">{o.type} &middot; to {o.to} {o.guest_id ? `(${o.guest_id})` : "(host)"} &middot; {fmtIST(o.sent_at ?? o.created_at)} IST{o.attempts > 1 ? ` &middot; ${o.attempts} attempts` : ""}</p>
-              {o.error && <p className="mt-1 text-xs text-[#7a2e1b] dark:text-[#f3c8bb]">{o.error}</p>}
+              {o.error && <p className="mt-1 text-xs text-[#8d1f42] dark:text-[#f6c2d1]">{o.error}</p>}
             </li>))}</ul>
         )}
       </div>
@@ -258,15 +267,15 @@ function Final({ d }: { d: Detail }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Stat label="Total headcount" value={f.total} sub="incl. plus-ones" />
-        <Stat label="Attending" value={by("ATTENDING").length} />
+        <Stat label="Total headcount" value={f.total} sub="incl. plus-ones" Icon={Users} />
+        <Stat label="Attending" value={by("ATTENDING").length} Icon={CalendarCheck} />
         <Stat label="Declined" value={by("DECLINED").length} />
         <Stat label="Waitlisted" value={by("WAITLISTED").length} />
         <Stat label="No reply" value={by("NO_REPLY").length} />
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <p className="font-serif text-xl text-heading">What the host received</p>
+          <p className="flex items-center gap-2 font-serif text-xl text-heading"><ClipboardList size={18} aria-hidden /> What the host received</p>
           <p className="text-xs text-muted">Subject: [{d.event.event_id}] Final headcount</p>
           <pre className="mt-3 overflow-x-auto rounded-xl bg-bg p-4 font-mono text-sm leading-6">{block}</pre>
         </Card>
@@ -289,7 +298,7 @@ function Final({ d }: { d: Detail }) {
       </div>
       <Card className="border-dashed">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><p className="font-serif text-xl text-heading">Caterer message</p><p className="text-xs font-semibold uppercase tracking-wide text-[#7a2e1b] dark:text-[#f3c8bb]">DRAFT - never sent by this system</p></div>
+          <div><p className="flex items-center gap-2 font-serif text-xl text-heading"><ChefHat size={18} aria-hidden /> Caterer message</p><p className="eyebrow !text-[0.62rem] text-pink">DRAFT - never sent by this system</p></div>
           <Button variant="ghost" onClick={async () => { await navigator.clipboard.writeText(f.caterer_draft); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? "Copied" : "Copy draft"}</Button>
         </div>
         <pre className="mt-3 overflow-x-auto whitespace-pre-wrap rounded-xl bg-bg p-4 font-mono text-sm leading-6">{f.caterer_draft}</pre>

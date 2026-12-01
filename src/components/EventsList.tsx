@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { countdown, fmtIST, useLive, useNow } from "@/lib/client";
-import { Button, Empty, ErrorNote, Ring, Skeleton, StatusChip } from "./ui";
+import { Sprout, Search } from "lucide-react";
+import { Empty, ErrorNote, primaryLinkClass, Ring, SectionLabel, Skeleton, StatusChip } from "./ui";
 
 type Row = {
   run_id: string; event_id: string; name: string; status: string; capacity: number | null; host_email: string;
@@ -25,15 +26,15 @@ export default function EventsList() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-4xl text-heading">Events</h1>
-          <p className="mt-1 text-muted">Upload a guest list, we chase the replies, you get one reliable headcount.</p>
+          <SectionLabel n="02">Your events</SectionLabel>
+          <h2 className="mt-4 font-serif text-4xl text-heading sm:text-5xl">On the guest list</h2>
         </div>
-        <Link href="/events/new"><Button>New event</Button></Link>
+        <Link href="/events/new" className={primaryLinkClass}><Sprout size={14} aria-hidden /> New event</Link>
       </div>
 
       <div className="mt-6 flex flex-wrap gap-3">
-        <input aria-label="Search events" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or ID"
-          className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none focus:border-brass sm:max-w-xs" />
+        <label className="relative min-w-0 flex-1 sm:max-w-xs"><Search size={14} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input aria-label="Search events" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or ID"
+          className="w-full rounded-xl border border-line bg-surface py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brass" /></label>
         <select aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}
           className="rounded-xl border border-line bg-surface px-3 py-2.5 text-sm outline-none focus:border-brass">
           <option value="">All statuses</option>
@@ -81,7 +82,7 @@ export default function EventsList() {
                         ) : <span className="text-muted">-</span>}
                       </td>
                       <td className="px-4 py-3 text-right">
-                        {e.needs_attention.map((a) => <span key={a} className="ml-1 inline-flex rounded-full bg-[#f6dcd3] px-2 py-0.5 text-xs font-medium text-[#7a2e1b] dark:bg-[#4a2a22] dark:text-[#f3c8bb]">{a}</span>)}
+                        {e.needs_attention.map((a) => <span key={a} className="ml-1 inline-flex rounded-full bg-pink/15 px-2 py-0.5 text-xs font-medium text-[#8d1f42] dark:text-[#f6c2d1]">{a}</span>)}
                       </td>
                     </tr>
                   ))}
@@ -91,7 +92,7 @@ export default function EventsList() {
             <ul className="grid gap-3 md:hidden">
               {rows.map((e) => (
                 <li key={e.run_id}>
-                  <Link href={`/events/${e.run_id}`} className="block rounded-2xl border border-line bg-surface p-4 transition hover:border-brass">
+                  <Link href={`/events/${e.run_id}`} className="block rounded-2xl border border-line bg-surface p-4 transition lift hover:border-brass">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="truncate font-medium text-heading">{e.name}</div>
@@ -102,7 +103,7 @@ export default function EventsList() {
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <StatusChip status={e.status} />
                       <span className="text-xs text-muted">closes in {countdown(e.window_closes_at, now)}</span>
-                      {e.needs_attention.map((a) => <span key={a} className="rounded-full bg-[#f6dcd3] px-2 py-0.5 text-xs font-medium text-[#7a2e1b] dark:bg-[#4a2a22] dark:text-[#f3c8bb]">{a}</span>)}
+                      {e.needs_attention.map((a) => <span key={a} className="rounded-full bg-pink/15 px-2 py-0.5 text-xs font-medium text-[#8d1f42] dark:text-[#f6c2d1]">{a}</span>)}
                     </div>
                   </Link>
                 </li>

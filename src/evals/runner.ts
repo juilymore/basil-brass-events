@@ -377,8 +377,8 @@ async function runGuardrail(c: AnyCase, idx: number) {
       await sim.tick(0);
       await sim.reply(g[0], "Yes, plus my wife", 3);
       const prevKey = process.env.GEMINI_API_KEY;
-      process.env.GEMINI_API_KEY = "invalid-key-for-outage-test";
-      try { await sim.tick(4); } finally { if (prevKey === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = prevKey; }
+      process.env.GEMINI_API_KEY = "outage-test-key"; process.env.GEMINI_BASE_URL = "http://127.0.0.1:9";
+      try { await sim.tick(4); } finally { delete process.env.GEMINI_BASE_URL; if (prevKey === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = prevKey; }
       const { getDb } = await import("@/db/client");
       const { inboundMessages } = await import("@/db/schema");
       const { eq } = await import("drizzle-orm");
@@ -388,6 +388,15 @@ async function runGuardrail(c: AnyCase, idx: number) {
       await sim.tick(6); // key removed: heuristic path processes the stored reply
       const rows = await sim.guestRows();
       if (rows[0].state !== "ATTENDING" || rows[0].plusOnes !== 1) problems.push(`reply not recovered: ${rows[0].state}/${rows[0].plusOnes}`);
+    } else if (c.kind === "classifier_badkey") {
+      await sim.upload(g);
+      await sim.tick(0);
+      await sim.reply(g[0], "Yes, plus my wife", 3);
+      const prevKey = process.env.GEMINI_API_KEY;
+      process.env.GEMINI_API_KEY = "rejected-key-for-test";
+      try { await sim.tick(4); } finally { if (prevKey === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = prevKey; }
+      const rows = await sim.guestRows();
+      if (rows[0].state !== "ATTENDING" || rows[0].plusOnes !== 1) problems.push(`a rejected Gemini key blocked the reply: ${rows[0].state}/${rows[0].plusOnes}`);
     } else if (c.kind === "capacity_extreme") {
       const many = guestsFrom({ n: 12, vips: [3, 9] });
       await sim.upload(many, { venue_capacity: 5 });

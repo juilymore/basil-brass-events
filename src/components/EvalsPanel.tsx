@@ -58,11 +58,11 @@ export default function EvalsPanel() {
         <div className="mt-8"><Empty title="No eval run yet">Press Run evals, or run <code className="font-mono">npm run eval</code> locally.</Empty></div>
       ) : (
         <div className="mt-8 space-y-8">
-          <Card className={l.summary.gate.ok ? "border-[#3c8a5a]" : "border-[#c4553a]"}>
+          <Card className={l.summary.gate.ok ? "border-green" : "border-pink"}>
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="text-xs uppercase tracking-wide text-muted">Gate</p>
-                <p className={`font-serif text-3xl ${l.summary.gate.ok ? "text-[#3c8a5a]" : "text-[#c4553a]"}`}>{l.summary.gate.ok ? "Green" : "Red"}</p>
+                <p className={`font-serif text-3xl ${l.summary.gate.ok ? "text-green" : "text-pink"}`}>{l.summary.gate.ok ? "Green" : "Red"}</p>
                 {!l.summary.gate.ok && <ul className="mt-1 list-disc pl-5 text-sm text-muted">{l.summary.gate.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
               </div>
               <div className="text-right text-sm text-muted">
@@ -93,7 +93,7 @@ export default function EvalsPanel() {
             <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {Object.entries(l.summary.kill).map(([k, v]) => (
                 <li key={k} className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 text-sm">
-                  <span aria-hidden className={`h-3 w-3 shrink-0 rounded-full ${v.status === "green" ? "bg-[#3c8a5a]" : v.status === "red" ? "bg-[#c4553a]" : "bg-line"}`} />
+                  <span aria-hidden className={`h-3 w-3 shrink-0 rounded-full ${v.status === "green" ? "bg-green" : v.status === "red" ? "bg-pink" : "bg-line"}`} />
                   <span className="font-mono text-xs">{k}</span>
                   <span className="min-w-0 flex-1">{KILL_TEXT[k]}</span>
                   <span className="text-xs text-muted">{v.status === "untested" ? "not in this run" : `${v.cases} case${v.cases === 1 ? "" : "s"}`}</span>
@@ -114,7 +114,7 @@ export default function EvalsPanel() {
               {rows.slice(0, 300).map((r) => (
                 <details key={r.id} className="rounded-xl border border-line bg-surface px-4 py-3 text-sm">
                   <summary className="flex cursor-pointer flex-wrap items-center gap-2">
-                    <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${r.pass ? "bg-[#dfe9dc] text-[#1f3d2b]" : "bg-[#f6dcd3] text-[#7a2e1b]"}`}>{r.pass ? "PASS" : "FAIL"}</span>
+                    <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${r.pass ? "bg-green/20 text-[#183d2b] dark:text-[#cfe8d8]" : "bg-pink/15 text-[#8d1f42] dark:text-[#f6c2d1]"}`}>{r.pass ? "PASS" : "FAIL"}</span>
                     <span className="font-mono text-xs">{r.id}</span>
                     <span className="rounded-md border border-line px-1.5 text-xs">{r.severity}</span>
                     <span className="min-w-0 flex-1">{r.title}</span>

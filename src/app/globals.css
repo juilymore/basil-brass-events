@@ -1,37 +1,45 @@
 @import "tailwindcss";
 
-/* Basil & Brass palette. Light: ivory ground, basil text. Dark: deep basil ground, ivory text. */
+/*
+  Design language: warm cream ground, deep basil-green bands, marigold + pink accents,
+  Archivo Black display type, Manrope body, Space Mono labels, near-square corners,
+  quick ease-out hovers and a gentle fade-up on arrival.
+*/
 :root {
-  --bg: #faf6ee;
-  --surface: #ffffff;
-  --ink: #1b1b18;
-  --muted: #5b5a52;
-  --basil: #1f3d2b;
-  --heading: #1f3d2b;
-  --brass: #b08d57;
-  --line: #e4dcc9;
+  --bg: #f7ebdd;
+  --surface: #fbf3e8;
+  --ink: #20372b;
+  --muted: #5d6e63;
+  --heading: #183d2b;
+  --brass: #f4a93b; /* marigold accent */
+  --pink: #d63a6e;
+  --green: #3e7c59;
+  --deep: #183d2b;
+  --cream: #f7ebdd;
+  --line: #d6cab5;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1a14;
-    --surface: #16251c;
-    --ink: #f1ebdd;
-    --muted: #b9b4a3;
-    --heading: #e9dfc4;
-    --brass: #c9a56a;
-    --line: #2a3b30;
+    --bg: #0f2a1e;
+    --surface: #163826;
+    --ink: #f3e7d6;
+    --muted: #b4c4b9;
+    --heading: #f7ebdd;
+    --line: #2c5340;
+    --deep: #0b2217;
+    --green: #86c9a3;
   }
 }
-
 :root[data-theme="dark"] {
-  --bg: #0f1a14;
-  --surface: #16251c;
-  --ink: #f1ebdd;
-  --muted: #b9b4a3;
-  --heading: #e9dfc4;
-  --brass: #c9a56a;
-  --line: #2a3b30;
+  --bg: #0f2a1e;
+  --surface: #163826;
+  --ink: #f3e7d6;
+  --muted: #b4c4b9;
+  --heading: #f7ebdd;
+  --line: #2c5340;
+  --deep: #0b2217;
+  --green: #86c9a3;
 }
 
 @theme inline {
@@ -39,16 +47,80 @@
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-basil: var(--basil);
   --color-heading: var(--heading);
   --color-brass: var(--brass);
+  --color-pink: var(--pink);
+  --color-green: var(--green);
+  --color-deep: var(--deep);
+  --color-cream: var(--cream);
   --color-line: var(--line);
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-serif: var(--font-archivo), "Arial Black", sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
+  --radius-md: 0.2rem;
+  --radius-lg: 0.2rem;
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.3rem;
 }
+
+html { scroll-behavior: smooth; }
 
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-manrope), system-ui, sans-serif;
 }
+
+h1, h2 { letter-spacing: -0.02em; line-height: 1.02; }
+h1.font-serif, h2.font-serif { font-weight: 400; }
+
+/* mono label, as used for eyebrows, table heads and chips */
+.eyebrow {
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.7rem;
+  line-height: 1.2;
+}
+.eyebrow-line { display: inline-flex; align-items: center; gap: 0.75rem; }
+.eyebrow-line::before { content: ""; width: 2.25rem; height: 1px; background: var(--brass); }
+
+thead th {
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 400;
+}
+
+/* ---------- motion ---------- */
+@keyframes hero-arrive { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+@keyframes sun-spin { to { transform: rotate(360deg); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.arrive { animation: hero-arrive 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.arrive-1 { animation-delay: 0.05s; }
+.arrive-2 { animation-delay: 0.17s; }
+.arrive-3 { animation-delay: 0.3s; }
+.arrive-4 { animation-delay: 0.45s; }
+.sway { transform-origin: 50% 90%; animation: sway 6s ease-in-out infinite; }
+.sun { animation: sun-spin 40s linear infinite; }
+.marquee-track { display: flex; width: max-content; animation: marquee 32s linear infinite; }
+
+/* scroll-in reveal, progressive enhancement */
+@supports (animation-timeline: view()) {
+  .reveal { animation: hero-arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+}
+
+.lift { transition: transform 0.18s ease-out, border-color 0.18s ease-out, background 0.18s ease-out, box-shadow 0.18s ease-out; }
+.lift:hover { transform: translateY(-2px); border-color: var(--brass); }
+.zoom { transition: transform 0.35s ease-out; }
+.group:hover .zoom { transform: scale(1.06); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .arrive, .reveal, .sway, .sun, .marquee-track { animation: none !important; }
+  .lift, .zoom { transition: none; }
+}
+
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
