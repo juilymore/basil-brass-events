@@ -150,11 +150,19 @@ export async function fetchAttachment(messageId: string, attachmentId: string): 
 }
 
 /** Gmail-API sender (MAIL_PROVIDER=gmail fallback). */
+function fromHeader(from: string): string {
+  const inbox = process.env.GMAIL_INBOX_ADDRESS;
+  if (!inbox) return from;
+  const name = (/^\s*"?([^"<]*?)"?\s*<[^>]+>\s*$/.exec(from)?.[1] ?? "Basil & Brass Events").trim() || "Basil & Brass Events";
+  return `"${name.replace(/"/g, "")}" <${inbox}>`;
+}
+
 export async function sendRaw(msg: { from: string; to: string; subject: string; text: string; html?: string | null; replyTo?: string | null }): Promise<string> {
   const boundary = "bb_" + Math.random().toString(36).slice(2);
   const enc = (s: string) => `=?UTF-8?B?${Buffer.from(s, "utf8").toString("base64")}?=`;
   const lines = [
-    `From: ${msg.from}`,
+    // Gmail only sends as the connected account, so keep the display name and use the account's own address
+    `From: ${fromHeader(msg.from)}`,
     `To: ${msg.to}`,
     ...(msg.replyTo ? [`Reply-To: ${msg.replyTo}`] : []),
     `Subject: ${enc(msg.subject)}`,
