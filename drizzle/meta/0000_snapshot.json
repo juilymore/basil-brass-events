@@ -1,5 +1,5 @@
 {
-  "id": "1c3fca3e-0228-4d2b-a395-c4b2d258565a",
+  "id": "3049d9c0-75b7-4a20-b1bc-cfa0b335f7da",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -46,7 +46,23 @@
           "notNull": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "audit_run_idx": {
+          "name": "audit_run_idx",
+          "columns": [
+            {
+              "expression": "event_run",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
@@ -102,41 +118,49 @@
           "primaryKey": true,
           "notNull": true
         },
+        "run_code": {
+          "name": "run_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
         "event_id": {
           "name": "event_id",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": "'NO-EVENT-ID'"
         },
         "name": {
           "name": "name",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": "'Untitled event'"
         },
         "capacity": {
           "name": "capacity",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "host_email": {
           "name": "host_email",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "reminder_gap_min": {
           "name": "reminder_gap_min",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "window_min": {
           "name": "window_min",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "status": {
           "name": "status",
@@ -153,6 +177,12 @@
         },
         "uploader_email": {
           "name": "uploader_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_filename": {
+          "name": "source_filename",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -182,6 +212,12 @@
           "notNull": true,
           "default": false
         },
+        "superseded_by": {
+          "name": "superseded_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "flagged": {
           "name": "flagged",
           "type": "text",
@@ -209,6 +245,21 @@
           "columns": [
             {
               "expression": "event_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "events_run_code_idx": {
+          "name": "events_run_code_idx",
+          "columns": [
+            {
+              "expression": "run_code",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -373,6 +424,19 @@
           "notNull": true,
           "default": 0
         },
+        "plus_ones": {
+          "name": "plus_ones",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "flag": {
+          "name": "flag",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "escalation_acked": {
           "name": "escalation_acked",
           "type": "boolean",
@@ -435,6 +499,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'gmail'"
         },
         "event_run": {
           "name": "event_run",
@@ -504,6 +575,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},
@@ -562,6 +639,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "reply_to": {
+          "name": "reply_to",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "subject": {
           "name": "subject",
           "type": "text",
@@ -613,6 +696,12 @@
           "notNull": true,
           "default": "now()"
         },
+        "claimed_at": {
+          "name": "claimed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "sent_at": {
           "name": "sent_at",
           "type": "timestamp with time zone",
@@ -620,7 +709,38 @@
           "notNull": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "outbound_run_idx": {
+          "name": "outbound_run_idx",
+          "columns": [
+            {
+              "expression": "event_run",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "outbound_status_idx": {
+          "name": "outbound_status_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
@@ -800,7 +920,23 @@
           "notNull": true
         }
       },
-      "indexes": {},
+      "indexes": {
+        "vi_run_idx": {
+          "name": "vi_run_idx",
+          "columns": [
+            {
+              "expression": "event_run",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},

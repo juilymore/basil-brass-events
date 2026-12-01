@@ -16,19 +16,22 @@ CREATE TABLE "eval_runs" (
 --> statement-breakpoint
 CREATE TABLE "events" (
 	"id" text PRIMARY KEY NOT NULL,
-	"event_id" text NOT NULL,
-	"name" text NOT NULL,
-	"capacity" integer NOT NULL,
-	"host_email" text NOT NULL,
-	"reminder_gap_min" integer NOT NULL,
-	"window_min" integer NOT NULL,
+	"run_code" text NOT NULL,
+	"event_id" text DEFAULT 'NO-EVENT-ID' NOT NULL,
+	"name" text DEFAULT 'Untitled event' NOT NULL,
+	"capacity" integer,
+	"host_email" text,
+	"reminder_gap_min" integer,
+	"window_min" integer,
 	"status" text DEFAULT 'Details received' NOT NULL,
 	"host_note" text,
 	"uploader_email" text,
+	"source_filename" text,
 	"first_email_at" timestamp with time zone,
 	"window_closes_at" timestamp with time zone,
 	"finalized_at" timestamp with time zone,
 	"archived" boolean DEFAULT false NOT NULL,
+	"superseded_by" text,
 	"flagged" text,
 	"source" text DEFAULT 'upload' NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
@@ -59,6 +62,8 @@ CREATE TABLE "guests" (
 	"last_reply_at" timestamp with time zone,
 	"final_status" text,
 	"seats" integer DEFAULT 0 NOT NULL,
+	"plus_ones" integer DEFAULT 0 NOT NULL,
+	"flag" text,
 	"escalation_acked" boolean DEFAULT false NOT NULL,
 	CONSTRAINT "guests_event_run_guest_id_pk" PRIMARY KEY("event_run","guest_id"),
 	CONSTRAINT "reminders_max" CHECK ("guests"."reminders_sent" between 0 and 2),
@@ -68,6 +73,7 @@ CREATE TABLE "guests" (
 CREATE TABLE "inbound_messages" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"gmail_id" text,
+	"source" text DEFAULT 'gmail' NOT NULL,
 	"event_run" text,
 	"guest_id" text,
 	"from_addr" text,
@@ -79,6 +85,7 @@ CREATE TABLE "inbound_messages" (
 	"classification" jsonb,
 	"processed" boolean DEFAULT false NOT NULL,
 	"after_window" boolean DEFAULT false NOT NULL,
+	"note" text,
 	CONSTRAINT "inbound_messages_gmail_id_unique" UNIQUE("gmail_id")
 );
 --> statement-breakpoint
@@ -89,6 +96,7 @@ CREATE TABLE "outbound_emails" (
 	"guest_id" text,
 	"type" text NOT NULL,
 	"to_addr" text NOT NULL,
+	"reply_to" text,
 	"subject" text NOT NULL,
 	"body_text" text NOT NULL,
 	"body_html" text,
@@ -97,6 +105,7 @@ CREATE TABLE "outbound_emails" (
 	"error" text,
 	"attempts" integer DEFAULT 0 NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"claimed_at" timestamp with time zone,
 	"sent_at" timestamp with time zone,
 	CONSTRAINT "outbound_emails_idempotency_key_unique" UNIQUE("idempotency_key")
 );
@@ -129,5 +138,10 @@ CREATE TABLE "validation_issues" (
 );
 --> statement-breakpoint
 ALTER TABLE "guests" ADD CONSTRAINT "guests_event_run_events_id_fk" FOREIGN KEY ("event_run") REFERENCES "public"."events"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "audit_run_idx" ON "audit_log" USING btree ("event_run");--> statement-breakpoint
 CREATE INDEX "events_event_id_idx" ON "events" USING btree ("event_id");--> statement-breakpoint
-CREATE INDEX "people_guest_idx" ON "people" USING btree ("event_run","guest_id");
+CREATE INDEX "events_run_code_idx" ON "events" USING btree ("run_code");--> statement-breakpoint
+CREATE INDEX "outbound_run_idx" ON "outbound_emails" USING btree ("event_run");--> statement-breakpoint
+CREATE INDEX "outbound_status_idx" ON "outbound_emails" USING btree ("status");--> statement-breakpoint
+CREATE INDEX "people_guest_idx" ON "people" USING btree ("event_run","guest_id");--> statement-breakpoint
+CREATE INDEX "vi_run_idx" ON "validation_issues" USING btree ("event_run");

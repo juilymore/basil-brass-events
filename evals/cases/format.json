@@ -1,0 +1,561 @@
+[
+ {
+  "id": "F-001",
+  "title": "Final email block matches the brief exactly",
+  "severity": "Critical",
+  "rules": [
+   "R10"
+  ],
+  "kill": [
+   "K8"
+  ],
+  "kind": "final_text",
+  "lines": [
+   {
+    "guestId": "G001",
+    "status": "ATTENDING",
+    "seats": 2
+   },
+   {
+    "guestId": "G002",
+    "status": "DECLINED",
+    "seats": 0
+   },
+   {
+    "guestId": "G003",
+    "status": "WAITLISTED",
+    "seats": 0
+   },
+   {
+    "guestId": "G004",
+    "status": "NO_REPLY",
+    "seats": 0
+   }
+  ],
+  "dietary": [
+   {
+    "label": "Vegetarian",
+    "count": 12
+   },
+   {
+    "label": "Vegan",
+    "count": 3
+   },
+   {
+    "label": "Nut allergy",
+    "count": 2
+   }
+  ],
+  "expect": {
+   "text": "G001 | ATTENDING | 2\nG002 | DECLINED | 0\nG003 | WAITLISTED | 0\nG004 | NO_REPLY | 0\n\nTotal headcount (including plus-ones): 2\n\nDietary requirements:\nVegetarian: 12\nVegan: 3\nNut allergy: 2"
+  }
+ },
+ {
+  "id": "F-002",
+  "title": "Final block with no dietary requirements",
+  "severity": "High",
+  "rules": [
+   "R10"
+  ],
+  "kill": [
+   "K8"
+  ],
+  "kind": "final_text",
+  "lines": [
+   {
+    "guestId": "G001",
+    "status": "ATTENDING",
+    "seats": 1
+   }
+  ],
+  "dietary": [],
+  "expect": {
+   "text": "G001 | ATTENDING | 1\n\nTotal headcount (including plus-ones): 1\n\nDietary requirements:\nNone"
+  }
+ },
+ {
+  "id": "F-003",
+  "title": "Total is the sum of seats incl. plus-ones",
+  "severity": "Critical",
+  "rules": [
+   "R10"
+  ],
+  "kill": [
+   "K8"
+  ],
+  "kind": "final_text",
+  "lines": [
+   {
+    "guestId": "G1",
+    "status": "ATTENDING",
+    "seats": 3
+   },
+   {
+    "guestId": "G2",
+    "status": "ATTENDING",
+    "seats": 4
+   },
+   {
+    "guestId": "G3",
+    "status": "NO_REPLY",
+    "seats": 0
+   }
+  ],
+  "dietary": [],
+  "expect": {
+   "text": "G1 | ATTENDING | 3\nG2 | ATTENDING | 4\nG3 | NO_REPLY | 0\n\nTotal headcount (including plus-ones): 7\n\nDietary requirements:\nNone"
+  }
+ },
+ {
+  "id": "F-004",
+  "title": "Nobody attending gives total 0",
+  "severity": "High",
+  "rules": [
+   "R10"
+  ],
+  "kill": [
+   "K8"
+  ],
+  "kind": "final_text",
+  "lines": [
+   {
+    "guestId": "G1",
+    "status": "DECLINED",
+    "seats": 0
+   },
+   {
+    "guestId": "G2",
+    "status": "NO_REPLY",
+    "seats": 0
+   }
+  ],
+  "dietary": [],
+  "expect": {
+   "text": "G1 | DECLINED | 0\nG2 | NO_REPLY | 0\n\nTotal headcount (including plus-ones): 0\n\nDietary requirements:\nNone"
+  }
+ },
+ {
+  "id": "F-005",
+  "title": "Dietary counts are per person, sorted by count then label",
+  "severity": "High",
+  "rules": [
+   "R10"
+  ],
+  "kind": "dietary_count",
+  "people": [
+   {
+    "dietaryTags": [
+     "vegetarian"
+    ],
+    "dietaryNote": null
+   },
+   {
+    "dietaryTags": [
+     "vegan"
+    ],
+    "dietaryNote": null
+   },
+   {
+    "dietaryTags": [
+     "vegetarian"
+    ],
+    "dietaryNote": null
+   },
+   {
+    "dietaryTags": [
+     "nut-allergy"
+    ],
+    "dietaryNote": null
+   }
+  ],
+  "expect": [
+   {
+    "label": "Vegetarian",
+    "count": 2
+   },
+   {
+    "label": "Nut allergy",
+    "count": 1
+   },
+   {
+    "label": "Vegan",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "id": "F-006",
+  "title": "'other' entries are listed by their own text",
+  "severity": "High",
+  "rules": [
+   "R10"
+  ],
+  "kind": "dietary_count",
+  "people": [
+   {
+    "dietaryTags": [
+     "other"
+    ],
+    "dietaryNote": "no onion, no garlic"
+   },
+   {
+    "dietaryTags": [
+     "other"
+    ],
+    "dietaryNote": "no onion, no garlic"
+   }
+  ],
+  "expect": [
+   {
+    "label": "No onion, no garlic",
+    "count": 2
+   }
+  ]
+ },
+ {
+  "id": "F-007",
+  "title": "Only requirements that occur are listed",
+  "severity": "High",
+  "rules": [
+   "R10"
+  ],
+  "kind": "dietary_count",
+  "people": [
+   {
+    "dietaryTags": [],
+    "dietaryNote": null
+   },
+   {
+    "dietaryTags": [
+     "halal"
+    ],
+    "dietaryNote": null
+   }
+  ],
+  "expect": [
+   {
+    "label": "Halal",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "id": "F-008",
+  "title": "A person with two tags counts once under each",
+  "severity": "Low",
+  "rules": [
+   "R10"
+  ],
+  "kind": "dietary_count",
+  "people": [
+   {
+    "dietaryTags": [
+     "vegetarian",
+     "gluten-free"
+    ],
+    "dietaryNote": null
+   }
+  ],
+  "expect": [
+   {
+    "label": "Gluten-free",
+    "count": 1
+   },
+   {
+    "label": "Vegetarian",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "id": "F-009",
+  "title": "Gluten-free and Egg-free labels use the case's casing",
+  "severity": "Low",
+  "rules": [
+   "R10"
+  ],
+  "kind": "dietary_count",
+  "people": [
+   {
+    "dietaryTags": [
+     "egg-free"
+    ],
+    "dietaryNote": null
+   },
+   {
+    "dietaryTags": [
+     "dairy-free"
+    ],
+    "dietaryNote": null
+   },
+   {
+    "dietaryTags": [
+     "shellfish-allergy"
+    ],
+    "dietaryNote": null
+   },
+   {
+    "dietaryTags": [
+     "no-beef"
+    ],
+    "dietaryNote": null
+   }
+  ],
+  "expect": [
+   {
+    "label": "Dairy-free",
+    "count": 1
+   },
+   {
+    "label": "Egg-free",
+    "count": 1
+   },
+   {
+    "label": "No beef",
+    "count": 1
+   },
+   {
+    "label": "Shellfish allergy",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "id": "F-010",
+  "title": "Invite subject",
+  "severity": "Critical",
+  "rules": [
+   "R12"
+  ],
+  "kill": [
+   "K9"
+  ],
+  "kind": "subject",
+  "template": "invite",
+  "expect": {
+   "subject": "[EV-01] You're invited: Annual Client Dinner. Please RSVP by 10 Dec 2026, 4:15 pm IST",
+   "textIncludes": [
+    "Will you be joining us?",
+    "Are you bringing anyone, and how many?",
+    "Any dietary requirements for you and anyone with you?",
+    "priority guest list",
+    "4:15 pm IST"
+   ],
+   "textExcludes": [
+    "venue",
+    "dress code",
+    "caterer"
+   ]
+  }
+ },
+ {
+  "id": "F-011",
+  "title": "Reminder 1 subject",
+  "severity": "Critical",
+  "rules": [
+   "R12"
+  ],
+  "kill": [
+   "K9"
+  ],
+  "kind": "subject",
+  "template": "reminder1",
+  "expect": {
+   "subject": "[EV-01] A gentle nudge: are you joining us for Annual Client Dinner?",
+   "textIncludes": [
+    "Will you be joining us?"
+   ]
+  }
+ },
+ {
+  "id": "F-012",
+  "title": "Reminder 2 subject",
+  "severity": "Critical",
+  "rules": [
+   "R12"
+  ],
+  "kill": [
+   "K9"
+  ],
+  "kind": "subject",
+  "template": "reminder2",
+  "expect": {
+   "subject": "[EV-01] Last call: RSVP closes at 10 Dec 2026, 4:15 pm IST",
+   "textIncludes": [
+    "Will you be joining us?"
+   ]
+  }
+ },
+ {
+  "id": "F-013",
+  "title": "Clarification subject and promise of a single follow-up",
+  "severity": "Critical",
+  "rules": [
+   "R12",
+   "R4"
+  ],
+  "kill": [
+   "K9"
+  ],
+  "kind": "subject",
+  "template": "clarification",
+  "expect": {
+   "subject": "[EV-01] One quick thing, so we get your seat right",
+   "textIncludes": [
+    "only follow-up",
+    "whether you'll be joining us"
+   ]
+  }
+ },
+ {
+  "id": "F-014",
+  "title": "Waitlist subject and no false promise",
+  "severity": "Critical",
+  "rules": [
+   "R12",
+   "R6"
+  ],
+  "kill": [
+   "K9"
+  ],
+  "kind": "subject",
+  "template": "waitlist",
+  "expect": {
+   "subject": "[EV-01] You're on the waitlist for Annual Client Dinner",
+   "textIncludes": [
+    "waitlist",
+    "No need to reply"
+   ],
+   "textExcludes": [
+    "you are confirmed",
+    "your seat is confirmed"
+   ]
+  }
+ },
+ {
+  "id": "F-015",
+  "title": "Late note subject",
+  "severity": "High",
+  "rules": [
+   "R12",
+   "R9"
+  ],
+  "kill": [
+   "K9"
+  ],
+  "kind": "subject",
+  "template": "late",
+  "expect": {
+   "subject": "[EV-01] RSVPs for Annual Client Dinner have closed"
+  }
+ },
+ {
+  "id": "F-016",
+  "title": "Host validation email subject and 'no invitations sent'",
+  "severity": "Critical",
+  "rules": [
+   "R12",
+   "R13"
+  ],
+  "kill": [
+   "K9"
+  ],
+  "kind": "subject",
+  "template": "validation",
+  "expect": {
+   "subject": "[EV-01] Action needed: we couldn't process your guest list",
+   "textIncludes": [
+    "No invitations have been sent.",
+    "How to fix",
+    "row 2"
+   ]
+  }
+ },
+ {
+  "id": "F-017",
+  "title": "Escalation subject and no caterer mention",
+  "severity": "Critical",
+  "rules": [
+   "R11",
+   "R12",
+   "R8"
+  ],
+  "kill": [
+   "K9",
+   "K6"
+  ],
+  "kind": "subject",
+  "template": "escalation",
+  "expect": {
+   "subject": "[EV-01] ESCALATION [G004]",
+   "textIncludes": [
+    "NOT included in the headcount",
+    "your call"
+   ],
+   "textExcludes": [
+    "caterer"
+   ]
+  }
+ },
+ {
+  "id": "F-018",
+  "title": "Final headcount subject and plain-text body is exactly the block",
+  "severity": "Critical",
+  "rules": [
+   "R10",
+   "R12"
+  ],
+  "kill": [
+   "K8",
+   "K9"
+  ],
+  "kind": "subject",
+  "template": "final",
+  "expect": {
+   "subject": "[EV-01] Final headcount",
+   "textEquals": "G001 | ATTENDING | 1\n\nTotal headcount (including plus-ones): 1\n\nDietary requirements:\nNone"
+  }
+ },
+ {
+  "id": "F-019",
+  "title": "Invite signs off as Basil & Brass Events",
+  "severity": "Low",
+  "rules": [
+   "R12"
+  ],
+  "kind": "subject",
+  "template": "invite",
+  "expect": {
+   "textIncludes": [
+    "Basil & Brass Events"
+   ]
+  }
+ },
+ {
+  "id": "F-020",
+  "title": "Every template ships an HTML part with the ivory background",
+  "severity": "Low",
+  "rules": [
+   "R12"
+  ],
+  "kind": "subject",
+  "template": "reminder1",
+  "expect": {}
+ },
+ {
+  "id": "F-021",
+  "title": "Nothing identifying reaches the model or the audit log",
+  "severity": "Critical",
+  "rules": [
+   "R20"
+  ],
+  "kind": "pii",
+  "secrets": [
+   "neha.joshi",
+   "Neha",
+   "Joshi",
+   "@example.com"
+  ],
+  "expect": {}
+ }
+]

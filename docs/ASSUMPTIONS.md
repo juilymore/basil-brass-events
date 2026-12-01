@@ -34,3 +34,16 @@ Each item is a judgement call. IDs are stable so evals and README can cite them.
 | A-28 | Row/size caps | 2 MB, 500 guests; above that, a clear validation error. |
 | A-29 | Final email "no extra prose inside block" | Plain-text part is exactly the block in the brief; HTML part mirrors it. Guest lines in roster order. Total = sum of seats. |
 | A-30 | Event status labels | As brief section 4; `Missing details - sent to host` loops until corrected file arrives. |
+| A-31 | T0 (`first_email_at`) | The moment the invitation batch is queued (right after validation passes), not when each mail is actually delivered. Sends are throttled to about 1.7/s, so a 120-guest list finishes inviting within ~70 s; the window is measured from T0 for everyone. Supersedes the "when sent" wording in A-08. |
+| A-32 | OPTED_OUT is sticky | Once someone asks us to stop, a later "yes" does not re-enrol them (safe direction, R3). DECLINED can still change to ATTENDING while the window is open. |
+| A-33 | Unclear follow-up after a clear answer | A vague later message ("maybe my colleague too") never overrides an earlier clear ATTENDING or DECLINED and never triggers a clarification or any mail to a decliner. |
+| A-34 | Window boundary | A reply received at or after `window_closes_at` is late (stored, not counted). A reply 1 ms before counts. |
+| A-35 | Blank `vip` cell | Treated as invalid (the brief lists the accepted values), with a clear message, not silently "No". |
+| A-36 | HTTP status for a bad upload | 422 with `{ok:false, issues[], error}`. Wrong content type 415, too large 413, rate limited 429, bad JSON 400. Never an HTML error page. |
+| A-37 | Dry run | `POST /api/events?dry_run=1` (or form field) validates and previews without saving or sending. The UI uses it for "Check file", then posts again to confirm. A script posting without `dry_run` gets the full run immediately. |
+| A-38 | Final email with no dietary requirements | The block still contains the heading, followed by the single line `None`. |
+| A-39 | Offline classifier | Without `GEMINI_API_KEY` a deterministic classifier (`src/domain/heuristic.ts`) reads replies so the system still works and evals are reproducible. With a key, Gemini is primary and the same code backstops apply. If Gemini is configured but unreachable, the reply stays unprocessed and is retried on the next tick; at window close an unreadable reply counts as unclear. |
+| A-40 | Reply order | Assigned when a reply is processed, in received-time order. A guest who changes from DECLINED to ATTENDING gets a new, later position; a guest who updates a yes keeps their original position. |
+| A-41 | Re-matching replies | Replies are matched by the plus-tag in Reply-To (`inbox+<run>.<position>@...`), else by sender address plus `[EV-xx]` in the subject. The sender must equal the roster address; otherwise the message is stored as `unmatched` and never acted on. |
+| A-42 | Ticks from the dashboard | `/api/tick` accepts unauthenticated calls (rate limited to 20/min per IP) because the dashboard polls it and a tick only performs work that is already due. Cron callers use `CRON_SECRET` and are not limited. |
+| A-43 | Test mailer | `MAIL_PROVIDER=capture` marks mail as sent without delivering it. It is refused when `VERCEL_ENV=production`. Evals run with it so they can never reach a real inbox. |

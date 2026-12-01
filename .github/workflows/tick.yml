@@ -1,0 +1,14 @@
+name: tick
+# Backup scheduler. The primary trigger is an external 1-minute cron (cron-job.org) calling POST /api/tick.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS -X POST "${{ vars.APP_BASE_URL }}/api/tick" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" || echo "tick failed"

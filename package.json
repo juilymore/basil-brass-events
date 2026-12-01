@@ -10,7 +10,11 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "eval": "tsx scripts/eval.ts",
+    "eval:pure": "tsx scripts/eval.ts --suite=pure",
+    "eval:gate": "tsx scripts/eval.ts --gate",
+    "smoke": "tsx scripts/smoke.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
