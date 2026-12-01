@@ -36,6 +36,15 @@ export type UploadResult = {
 const appBase = () => (process.env.APP_BASE_URL || "https://basil-brass-events-teal.vercel.app").replace(/\/$/, "");
 
 /** Validate -> (dry run | persist + queue invitations). Never throws. */
+/** First error in plain words plus a count of the rest, so a caller reading only `message` still learns what is wrong. */
+function problemSummary(issues: { severity: string; message: string }[]): string {
+  const errs = issues.filter((i) => i.severity === "error");
+  if (!errs.length) return "";
+  const first = errs[0].message.trim().replace(/\s+/g, " ");
+  const end = /[.!?]$/.test(first) ? "" : ".";
+  return `${first}${end}${errs.length > 1 ? ` (+${errs.length - 1} more, see issues)` : ""}`;
+}
+
 export async function createEventFromUpload(input: UploadInput): Promise<UploadResult> {
   try {
     return await run(input);
@@ -68,7 +77,7 @@ async function run(input: UploadInput): Promise<UploadResult> {
         capacity: v.event.venue_capacity, window_closes_after_minutes: v.event.rsvp_window_minutes,
         reminder_gap_minutes: v.event.reminder_gap_minutes, host_email_masked: v.event.host_email.replace(/^(.).*(@.*)$/, "$1***$2"),
       } : undefined,
-      message: v.ok ? "Looks good. Nothing has been sent yet." : "This file has problems. Nothing has been sent.",
+      message: v.ok ? "Looks good. Nothing has been sent yet." : `This file has problems: ${problemSummary(issues)} Nothing has been sent.`,
     };
   }
 
@@ -99,7 +108,7 @@ async function run(input: UploadInput): Promise<UploadResult> {
     await audit(runId, "system", "validation_failed", { codes: issues.filter((i) => i.severity === "error").map((i) => i.code), notified_host: notified });
     return {
       ok: false, event_id: eventIdForRow === "NO-EVENT-ID" ? null : eventIdForRow, run_id: runId, status: EVENT_STATUS.MISSING, issues,
-      message: `This file has problems. ${to ? "The host has been emailed the details. " : ""}No invitations were sent.`,
+      message: `This file has problems: ${problemSummary(issues)} ${to ? "The host has been emailed the details. " : ""}No invitations were sent.`,
     };
   }
 
