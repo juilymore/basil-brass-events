@@ -44,7 +44,7 @@ Rules:
 
 - Next.js (App Router, TypeScript), Tailwind + shadcn/ui, Recharts, zod, SheetJS (`xlsx`) for parsing, Vitest for tests, Playwright for e2e (v2).
 - DB: **Neon Postgres** (Drizzle ORM + `@neondatabase/serverless`). Separate Neon branches/DBs for dev, test, prod (no test data in prod).
-- LLM: **Gemini** via `@google/genai`, model from env `GEMINI_MODEL` (default `gemini-2.5-flash`), structured JSON output with a response schema, temperature 0.
+- LLM: **Gemini** via `@google/genai`, model from env `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), structured JSON output with a response schema, temperature 0.
 - Outbound email: **Resend**, behind a `Mailer` interface. Reply-To is the system Gmail inbox. Throttle sends (Resend rate limit ~2 req/s), retry with backoff.
 - Inbound email: **Gmail API with Google OAuth** (scope `gmail.modify`) to read guest replies. Build a one-time "Connect Gmail" button on `/settings`; store the refresh token encrypted (AES-GCM, `ENCRYPTION_KEY` env). Walk me through creating the OAuth client (redirect URIs for localhost and the Vercel domain; add me as a test user).
 - Repo: git init, create a **public** GitHub repo with `gh`, push to `main`. Then connect the repo to **Vercel**, set env vars, deploy from GitHub (so the deployment is the repo's code). Use `gh`, `neonctl`/Neon MCP, and `vercel` CLI where available; otherwise print exact steps for me.

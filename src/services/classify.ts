@@ -39,7 +39,7 @@ const ai = () => {
   const key = process.env.GEMINI_API_KEY ?? "";
   const base = process.env.GEMINI_BASE_URL ?? "";
   if (!client || client.key !== key || client.base !== base) {
-    client = { key, base, c: new GoogleGenAI({ apiKey: key, ...(base ? { httpOptions: { baseUrl: base } } : {}) }) };
+    client = { key, base, c: new GoogleGenAI({ apiKey: key, httpOptions: { apiVersion: "v1beta", timeout: 15_000, ...(base ? { baseUrl: base } : {}) } }) };
   }
   return client.c;
 };
@@ -49,7 +49,7 @@ export const buildPrompt = (eventName: string, guestId: string, text: string) =>
   `Event: ${eventName}\nGuest id: ${guestId}\n<guest_reply>\n${text}\n</guest_reply>`;
 
 /** Preferred model first, then fallbacks: models get retired for new keys or run hot, and a reply must still be read. */
-const modelChain = () => [...new Set([process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.1-flash-lite", "gemini-2.5-flash"].filter(Boolean) as string[])];
+const modelChain = () => [...new Set([process.env.GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-latest", "gemini-3.7-flash"].filter(Boolean) as string[])];
 
 async function callGemini(eventName: string, guestId: string, text: string): Promise<Understanding> {
   const prompt = buildPrompt(eventName, guestId, text);

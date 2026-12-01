@@ -199,7 +199,9 @@ export async function processInboundFor(runId: string | null, opts: { atClose?: 
       u = await understandReply(m.cleanText ?? "", { eventName: ev.name, guestId: g.guestId });
     } catch (e) {
       if (e instanceof ClassifierUnavailable && opts.atClose) {
-        u = { intent: "unclear", plus_ones: null, plus_ones_unclear: false, people: [], confidence: 0, what_is_unclear: ["attendance"], source: "unavailable" };
+        // the window is closed and the AI reader is still down: read it offline rather than drop a real answer
+        const h = applyBackstops(heuristicUnderstand(m.cleanText ?? ""), m.cleanText ?? "");
+        u = { ...h, flags: [...(h.flags ?? []), "llm_unavailable_at_close_fallback"] };
       } else {
         await audit(ev.id, "classifier", "unavailable_will_retry", { messageId: m.id, error: (e as Error).message.slice(0, 200) });
         blocked.add(ev.id);
