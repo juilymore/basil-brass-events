@@ -53,3 +53,4 @@ scripts/ticker.sh
 scripts/dump.ts
 scripts/previewEmail.ts
 scripts/cleanFailed.ts
+scripts/q2.ts
