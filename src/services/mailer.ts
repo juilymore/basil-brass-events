@@ -48,8 +48,10 @@ export function mailFrom() {
 }
 
 /** null => no provider configured: emails stay queued and the dashboard says so. */
+const providerName = () => (process.env.MAIL_PROVIDER || "resend").split(/[\s#]/)[0].toLowerCase();
+
 export async function getMailer(): Promise<Mailer | null> {
-  const p = (process.env.MAIL_PROVIDER || "resend").toLowerCase();
+  const p = providerName();
   if (p === "capture") return process.env.VERCEL_ENV === "production" ? null : new CaptureMailer();
   if (p === "gmail") return (await gmailConnected()) ? new GmailMailer() : null;
   if (process.env.RESEND_API_KEY) return new ResendMailer(process.env.RESEND_API_KEY);
@@ -57,7 +59,7 @@ export async function getMailer(): Promise<Mailer | null> {
 }
 
 export async function mailerStatus(): Promise<{ provider: string; ready: boolean }> {
-  const p = (process.env.MAIL_PROVIDER || "resend").toLowerCase();
+  const p = providerName();
   const m = await getMailer();
   return { provider: p, ready: Boolean(m) };
 }
