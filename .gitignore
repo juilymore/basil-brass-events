@@ -44,3 +44,9 @@ next-env.d.ts
 .vercel
 .env*
 !.env.example
+
+# local live-test artifacts (contain real mailbox addresses)
+evals/live/
+scripts/q.ts
+scripts/purge.ts
+scripts/ticker.sh

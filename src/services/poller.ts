@@ -46,6 +46,8 @@ export async function pollGmail(): Promise<{ polled: number; error?: string }> {
         polled++;
         continue;
       }
+      // privacy: only keep mail that is clearly a reply to us (plus tag, or an [EVENT-ID] marker in the subject); ignore the rest of the mailbox
+      if (!m.tag && !/\[[^\]]{1,64}\]/.test(m.subject)) continue;
       await ingestInbound({ source: "gmail", gmailId: m.id, from: m.fromAddr, subject: m.subject, body: m.body, receivedAt: m.receivedAt, headers: m.headers, tag: m.tag });
       polled++;
     }
