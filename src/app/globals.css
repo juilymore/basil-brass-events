@@ -1,26 +1,54 @@
 @import "tailwindcss";
 
+/* Basil & Brass palette. Light: ivory ground, basil text. Dark: deep basil ground, ivory text. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #faf6ee;
+  --surface: #ffffff;
+  --ink: #1b1b18;
+  --muted: #5b5a52;
+  --basil: #1f3d2b;
+  --heading: #1f3d2b;
+  --brass: #b08d57;
+  --line: #e4dcc9;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme="light"]) {
+    --bg: #0f1a14;
+    --surface: #16251c;
+    --ink: #f1ebdd;
+    --muted: #b9b4a3;
+    --heading: #e9dfc4;
+    --brass: #c9a56a;
+    --line: #2a3b30;
   }
 }
 
+:root[data-theme="dark"] {
+  --bg: #0f1a14;
+  --surface: #16251c;
+  --ink: #f1ebdd;
+  --muted: #b9b4a3;
+  --heading: #e9dfc4;
+  --brass: #c9a56a;
+  --line: #2a3b30;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-basil: var(--basil);
+  --color-heading: var(--heading);
+  --color-brass: var(--brass);
+  --color-line: var(--line);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
 }
