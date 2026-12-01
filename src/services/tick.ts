@@ -113,7 +113,8 @@ export async function runTick(opts: { noLock?: boolean; sendBudgetMs?: number } 
       try {
         const t = now();
         const open = !ev.windowClosesAt || t < ev.windowClosesAt;
-        const pr = await processInboundFor(ev.id, { atClose: false });
+        // time-boxed so reminders and the outbox always get their turn within one tick
+        const pr = await processInboundFor(ev.id, { atClose: false, budgetMs: 15_000 });
         res.processed += pr.processed;
         if (open) {
           res.reminders += await queueReminders(ev);

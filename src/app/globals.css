@@ -65,6 +65,8 @@
 
 html { scroll-behavior: smooth; }
 
+html, body { max-width: 100%; overflow-x: clip; }
+
 body {
   background: var(--bg);
   color: var(--ink);

@@ -33,9 +33,9 @@ export default function SiteHeader() {
         </nav>
       </div>
       {/* compact nav for phones */}
-      <div className="flex justify-center gap-1 border-t border-white/10 px-2 sm:hidden">
+      <div className="flex justify-around border-t border-white/10 px-2 sm:hidden">
         {nav.map(({ href, label, Icon }) => (
-          <Link key={href} href={href} className={`eyebrow inline-flex items-center gap-2 px-3 py-3 ${active(href) ? "text-brass" : "text-cream/80"}`}>
+          <Link key={href} href={href} className={`eyebrow inline-flex items-center gap-1.5 px-2 py-3 !text-[0.64rem] !tracking-[0.1em] ${active(href) ? "text-brass" : "text-cream/80"}`}>
             <Icon size={14} aria-hidden /> {label}
           </Link>
         ))}

@@ -49,6 +49,12 @@ function plusOnes(text: string): PlusResult {
     const k = of[1] === "both" ? 2 : numOf(of[1]);
     if (k !== null && k >= 1) return { n: k - 1, unclear: false };
   }
+  // Hinglish "2 log" = two people in total (guest included)
+  const log = /\b(do|teen|char|\d+|two|three|four|five|six)\s+(?:log|logon|jan)\b/.exec(t);
+  if (log) {
+    const k = ({ do: 2, teen: 3, char: 4 } as Record<string, number>)[log[1]] ?? numOf(log[1]);
+    if (k !== null && k >= 1) return { n: k - 1, unclear: false };
+  }
   if (/\bme and (?:my )?(?:wife|husband|partner|spouse)\b|\bwe(?:'ll| will)? both\b/.test(t) && !/\b\d+\b/.test(t)) {
     return { n: 1, unclear: false };
   }
