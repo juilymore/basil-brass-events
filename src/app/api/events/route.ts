@@ -3,11 +3,11 @@ import { MAX_UPLOAD_BYTES } from "@/lib/config";
 import { errorBody, json, limited, safe } from "@/lib/http";
 import { createEventFromUpload } from "@/services/events";
 import { listEvents } from "@/services/queries";
-import { runTick } from "@/services/tick";
+import { maybeTick, runTick } from "@/services/tick";
 
 export const maxDuration = 60;
 
-export const GET = safe(async () => json({ ok: true, events: await listEvents() }));
+export const GET = safe(async () => { after(() => maybeTick()); return json({ ok: true, events: await listEvents() }); });
 
 export const POST = safe(async (req: Request) => {
   if (limited(req, "events", 300)) return json(errorBody("RATE_LIMITED", "Too many requests. Please slow down."), 429);

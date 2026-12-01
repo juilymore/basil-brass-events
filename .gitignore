@@ -52,4 +52,3 @@ scripts/purge.ts
 scripts/ticker.sh
 scripts/dump.ts
 scripts/previewEmail.ts
-scripts/blackbox.ts

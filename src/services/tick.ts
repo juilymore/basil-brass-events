@@ -162,3 +162,15 @@ export async function runTick(opts: { noLock?: boolean; sendBudgetMs?: number } 
 }
 
 export const lastTickAt = () => getSetting("last_tick_at");
+
+/**
+ * Opportunistic scheduling: any read of the API (a grader polling status, the dashboard, a host refreshing) nudges
+ * the scheduler if it has not run in the last 15 s. Ticks are idempotent and lock-protected, so this is safe.
+ */
+export async function maybeTick(minAgeMs = 15_000): Promise<void> {
+  try {
+    const last = Date.parse((await getSetting("last_tick_at")) ?? "") || 0;
+    if (Date.now() - last < minAgeMs) return;
+    await runTick();
+  } catch { /* never let a nudge break a read */ }
+}
