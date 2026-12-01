@@ -11,16 +11,16 @@ export function SectionLabel({ n, children }: { n?: string; children: ReactNode 
   return <p className="eyebrow eyebrow-line text-muted">{n ? `${n} / ` : ""}{children}</p>;
 }
 
-const chip = "eyebrow inline-flex items-center gap-1.5 whitespace-nowrap rounded-[0.2rem] px-2.5 py-1.5 !text-[0.62rem]";
+const chip = "eyebrow inline-flex items-center gap-1.5 whitespace-nowrap rounded-[0.2rem] px-2.5 py-1.5 font-bold !text-[0.66rem]";
 
 const STATUS_STYLE: Record<string, string> = {
   "Details received": "bg-[#e6dcc9] text-[#4a4636] dark:bg-[#24493a] dark:text-[#e6dfc9]",
   "Missing details - sent to host": "bg-[#f6d3dd] text-[#8d1f42] dark:bg-[#5a2236] dark:text-[#f6c2d1]",
   "Details confirmed": "bg-[#d9e8de] text-[#183d2b] dark:bg-[#23503a] dark:text-[#cfe8d8]",
   "Guest emails sent": "bg-[#d6e4ea] text-[#1f4a5e] dark:bg-[#1f4455] dark:text-[#c5dfeb]",
-  "Collecting RSVPs": "bg-[#fbe3b6] text-[#6b4306] dark:bg-[#5a4313] dark:text-[#f6dba0]",
+  "Collecting RSVPs": "bg-[#f4a93b] text-[#101a12]",
   "Guests finalised": "bg-[#e4d7ee] text-[#4a2f6b] dark:bg-[#40305c] dark:text-[#dccdf0]",
-  "Event ready": "bg-[#183d2b] text-[#f7ebdd] dark:bg-[#f4a93b] dark:text-[#183d2b]",
+  "Event ready": "bg-[#183d2b] text-[#f7ebdd] dark:bg-[#f4a93b] dark:text-[#101a12]",
 };
 
 export function StatusChip({ status }: { status: string }) {
@@ -36,10 +36,10 @@ const STATE_STYLE: Record<string, string> = {
   ATTENDING: "bg-[#d9e8de] text-[#183d2b] dark:bg-[#23503a] dark:text-[#cfe8d8]",
   DECLINED: "bg-[#e8dfd0] text-[#5d5a4e] dark:bg-[#2c5340] dark:text-[#d6d0be]",
   OPTED_OUT: "bg-[#f6d3dd] text-[#8d1f42] dark:bg-[#5a2236] dark:text-[#f6c2d1]",
-  WAITLISTED: "bg-[#fbe3b6] text-[#6b4306] dark:bg-[#5a4313] dark:text-[#f6dba0]",
+  WAITLISTED: "bg-[#f4a93b] text-[#101a12]",
   NO_REPLY: "bg-[#f6d3dd] text-[#8d1f42] dark:bg-[#5a2236] dark:text-[#f6c2d1]",
   INVITED: "bg-[#d6e4ea] text-[#1f4a5e] dark:bg-[#1f4455] dark:text-[#c5dfeb]",
-  CLARIFYING: "bg-[#fbe3b6] text-[#6b4306] dark:bg-[#5a4313] dark:text-[#f6dba0]",
+  CLARIFYING: "bg-[#f4a93b] text-[#101a12]",
   UNCLEAR_FINAL: "bg-[#e8dfd0] text-[#5d5a4e] dark:bg-[#2c5340] dark:text-[#d6d0be]",
 };
 export function StateChip({ state }: { state: string | null }) {

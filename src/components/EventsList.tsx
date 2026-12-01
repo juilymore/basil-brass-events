@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { countdown, fmtIST, useLive, useNow } from "@/lib/client";
 import { Sprout, Search } from "lucide-react";
@@ -13,6 +14,7 @@ type Row = {
 const STATUSES = ["Details received", "Missing details - sent to host", "Details confirmed", "Guest emails sent", "Collecting RSVPs", "Guests finalised", "Event ready"];
 
 export default function EventsList() {
+  const router = useRouter();
   const { data, error, loading, reload } = useLive<{ events: Row[] }>("/api/events", 15000);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
@@ -65,7 +67,7 @@ export default function EventsList() {
                 </thead>
                 <tbody>
                   {rows.map((e) => (
-                    <tr key={e.run_id} className="border-b border-line/70 last:border-0 hover:bg-line/30">
+                    <tr key={e.run_id} onClick={() => router.push(`/events/${e.run_id}`)} className="cursor-pointer border-b border-line/70 transition-colors last:border-0 hover:bg-line/40">
                       <td className="px-4 py-3">
                         <Link href={`/events/${e.run_id}`} className="font-medium text-heading hover:underline">{e.name}</Link>
                         <div className="text-xs text-muted">{e.event_id}</div>

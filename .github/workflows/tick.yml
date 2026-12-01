@@ -1,14 +1,27 @@
 name: tick
-# Backup scheduler. The primary trigger is an external 1-minute cron (cron-job.org) calling POST /api/tick.
+# Backup scheduler. Every 5 minutes GitHub starts this job, which then ticks the app every 30 seconds for ~4.5 minutes,
+# so replies, reminders and the final email are never more than ~30s late. A 1-minute external cron
+# (cron-job.org, POST /api/tick with the same bearer token) can be added on top; ticks are idempotent.
 on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
 
+concurrency:
+  group: tick
+  cancel-in-progress: false
+
 jobs:
   tick:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
-      - run: |
-          curl -fsS -X POST "${{ vars.APP_BASE_URL }}/api/tick" \
-            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" || echo "tick failed"
+      - name: Tick every 30 seconds
+        env:
+          BASE: ${{ vars.APP_BASE_URL }}
+          SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          for i in $(seq 1 9); do
+            curl -sS -m 55 -X POST "$BASE/api/tick" -H "Authorization: Bearer $SECRET" -o /dev/null -w "tick $i: HTTP %{http_code}\n" || echo "tick $i failed"
+            [ "$i" -lt 9 ] && sleep 30
+          done

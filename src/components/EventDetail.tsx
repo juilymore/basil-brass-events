@@ -316,7 +316,7 @@ function Audit({ id }: { id: string }) {
     <ul className="space-y-2">{data.audit.map((a) => (
       <li key={a.id} className="rounded-xl border border-line bg-surface px-3 py-2 text-sm">
         <span className="text-xs text-muted">{fmtIST(a.at)} IST &middot; {a.actor}</span> <b>{a.action}</b>
-        {a.detail != null && <pre className="mt-1 overflow-x-auto font-mono text-xs text-muted">{JSON.stringify(a.detail)}</pre>}
+        {a.detail != null && <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-xs text-muted">{JSON.stringify(a.detail)}</pre>}
       </li>))}</ul>
   );
 }
