@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * Black-box test in the style of the automated grader: only HTTP against the PUBLIC URL, inputs are .xlsx files in the
  * shared template format, no database access, no mocks. Part A = exceptions (never 5xx, clear message, app keeps running).
