@@ -107,7 +107,7 @@ function Overview({ d, now }: { d: Detail; now: number }) {
       )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Replied" value={`${c.total - c.invited_no_reply}/${c.total}`} Icon={MailCheck} />
-        <Stat label="Attending so far" value={c.provisional_seats} sub="seats incl. plus-ones" Icon={UtensilsCrossed} />
+        <Stat label="Seats" value={c.provisional_seats} sub="incl. plus-ones; capped to the venue after close" Icon={UtensilsCrossed} />
         <Stat label="Declined / opted out" value={c.declined + c.opted_out} Icon={UserX} />
         <Stat label="Awaiting reply" value={c.invited_no_reply + c.clarifying} Icon={Hourglass} />
       </div>

@@ -71,7 +71,10 @@ export async function getEventDetail(idOrEventId: string) {
   const counts = {
     total: gs.length, invited_no_reply: by("INVITED"), attending: by("ATTENDING"), declined: by("DECLINED"), opted_out: by("OPTED_OUT"),
     clarifying: by("CLARIFYING"), unclear_final: by("UNCLEAR_FINAL"),
-    provisional_seats: gs.filter((g) => g.state === "ATTENDING").reduce((s, g) => s + 1 + g.plusOnes, 0),
+    // before the close: provisional (everyone who said yes); after the close: the seats actually allocated
+    provisional_seats: fin.length
+      ? gs.reduce((s, g) => s + (g.seats ?? 0), 0)
+      : gs.filter((g) => g.state === "ATTENDING").reduce((s, g) => s + 1 + g.plusOnes, 0),
   };
   const f = fin[0];
   const sentTypes = (t: string) => outs.filter((o) => o.type === t).reduce((s, o) => s + o.n, 0);
