@@ -27,6 +27,10 @@ export type IngestResult = { stored: boolean; id: number | null; matchStatus: "m
 
 const addrOf = (s: string) => (/<([^>]+)>/.exec(s)?.[1] ?? s).trim().toLowerCase();
 
+/** Same mailbox ignoring +tag sub-addressing (a guest may reply from their plain address). Only used with a valid reply tag. */
+const baseOf = (a: string) => a.toLowerCase().replace(/\+[^@]*@/, "@");
+export const sameMailbox = (a: string, b: string) => a.toLowerCase() === b.toLowerCase() || baseOf(a) === baseOf(b);
+
 export async function ingestInbound(i: IngestInput): Promise<IngestResult> {
   const db = getDb();
   const from = addrOf(i.from ?? "");
@@ -41,7 +45,7 @@ export async function ingestInbound(i: IngestInput): Promise<IngestResult> {
     ev = (await db.select().from(events).where(eq(events.runCode, i.tag.runCode)).limit(1))[0];
     if (ev) {
       const g = (await db.select().from(guests).where(and(eq(guests.eventRun, ev.id), eq(guests.position, i.tag.position))).limit(1))[0];
-      if (g && g.email.toLowerCase() === from) { runId = ev.id; guestId = g.guestId; }
+      if (g && sameMailbox(g.email, from)) { runId = ev.id; guestId = g.guestId; }
       else note = g ? "sender does not match the roster address for this tag" : "unknown guest position";
     }
   }

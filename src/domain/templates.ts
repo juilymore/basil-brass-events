@@ -13,18 +13,26 @@ const sig = "Basil & Brass Events";
 
 const logoUrl = () => `${(process.env.APP_BASE_URL || "https://basil-brass-events-teal.vercel.app").replace(/\/$/, "")}/logo.png`;
 
-function wrap(title: string, bodyHtml: string): string {
+function wrap(title: string, bodyHtml: string, eyebrow = "RSVP"): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title></head>
-<body style="margin:0;padding:0;background:#FAF6EE;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF6EE;"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
-<tr><td style="height:3px;background:#B08D57;font-size:0;line-height:0;">&nbsp;</td></tr>
-<tr><td style="padding:18px 4px 0 4px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:10px;"><img src="${logoUrl()}" width="40" height="40" alt="" style="display:block;border:0;border-radius:6px;"></td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#1F3D2B;font-weight:700;">Basil &amp; Brass Events</td></tr></table></td></tr>
-<tr><td style="padding:20px 4px 8px 4px;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:30px;color:#1F3D2B;">${esc(title)}</td></tr>
-<tr><td style="padding:4px 4px 24px 4px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#1B1B18;">${bodyHtml}
-<p style="margin:24px 0 0 0;color:#1F3D2B;">Warmly,<br><strong>${esc(sig)}</strong></p></td></tr>
+<body style="margin:0;padding:0;background:#EFE2D0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFE2D0;"><tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:#FBF3E8;border-radius:6px;overflow:hidden;">
+<tr><td style="background:#183D2B;padding:20px 28px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:12px;"><img src="${logoUrl()}" width="44" height="44" alt="" style="display:block;border:0;border-radius:6px;background:#F7EBDD;"></td><td style="font-family:${FONT};font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#F7EBDD;font-weight:800;">Basil &amp; Brass<br><span style="color:#F4A93B;font-size:10px;">Events</span></td></tr></table></td></tr>
+<tr><td style="background:#F4A93B;height:4px;font-size:0;line-height:0;">&nbsp;</td></tr>
+<tr><td style="padding:32px 28px 4px 28px;font-family:${FONT};"><div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#D63A6E;font-weight:800;">${esc(eyebrow)}</div>
+<div style="margin-top:10px;font-family:${DISPLAY};font-size:28px;line-height:33px;color:#183D2B;">${esc(title)}</div></td></tr>
+<tr><td style="padding:14px 28px 28px 28px;font-family:${FONT};font-size:16px;line-height:26px;color:#20372B;">${bodyHtml}
+<p style="margin:26px 0 0 0;color:#183D2B;">Warmly,<br><strong>${esc(sig)}</strong></p></td></tr>
+<tr><td style="background:#183D2B;padding:16px 28px;font-family:${FONT};font-size:12px;line-height:18px;color:#B4C4B9;">Just hit reply. There is no form to fill in, our agent reads your answer.</td></tr>
 </table></td></tr></table></body></html>`;
 }
+
+const FONT = "'Manrope','Segoe UI',-apple-system,Roboto,Helvetica,Arial,sans-serif";
+const DISPLAY = "'Archivo Black','Arial Black',Impact,sans-serif";
+const card = (inner: string) => `<div style="margin:18px 0;padding:16px 18px;background:#fff;border:1px solid #E3D6C2;border-left:4px solid #F4A93B;border-radius:4px;">${inner}</div>`;
+const deadlineChip = (dl: string) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 14px 0;"><tr><td style="background:#183D2B;color:#F7EBDD;border-radius:3px;padding:9px 14px;font-family:'Space Mono',Consolas,monospace;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;">Reply by <strong style="color:#F4A93B;">${esc(dl)} IST</strong></td></tr></table>`;
+const examples = () => card(`<div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#5D6E63;font-weight:800;margin-bottom:6px;">Reply in your own words</div><div style="font-size:15px;line-height:24px;">&ldquo;Yes, plus my wife, she's vegetarian&rdquo;<br>&ldquo;Yes, just me&rdquo;<br>&ldquo;Sorry, can't make it&rdquo;</div>`);
 
 const asks = (compact = false) => (compact
   ? ["1) Will you be joining us?", "2) Are you bringing anyone, and how many?", "3) Any dietary requirements for you and anyone with you?"]
@@ -45,11 +53,13 @@ Reply in your own words. "Yes, plus my wife, she's vegetarian" works perfectly. 
 
 Warmly,
 ${sig}`;
-  const html = wrap(`You're invited to ${ctx.eventName}`,
-    `<p style="margin:0 0 12px 0;">Hi ${esc(firstName(guestName))},</p>
-<p style="margin:0 0 12px 0;">We'd love to have you at <strong>${esc(ctx.eventName)}</strong>. ${esc(vip)}Just reply to this email and tell us:</p>${asksHtml()}
-<p style="margin:0 0 12px 0;">Reply in your own words. <em>&ldquo;Yes, plus my wife, she's vegetarian&rdquo;</em> works perfectly. We close the guest list at <strong>${esc(dl)} IST</strong>.</p>
-${ctx.hostNote?.trim() ? `<p style="margin:12px 0;padding:10px 12px;border-left:3px solid #B08D57;background:#fff;">A note from your host: ${nl2br(ctx.hostNote.trim())}</p>` : ""}`);
+  const html = wrap(ctx.eventName,
+    `<p style="margin:0 0 12px 0;font-size:18px;">Hi ${esc(firstName(guestName))},</p>
+<p style="margin:0 0 12px 0;">We'd be delighted to have you at <strong>${esc(ctx.eventName)}</strong>. ${esc(vip)}Please reply to this email and let us know:</p>${asksHtml()}
+${deadlineChip(dl)}
+${examples()}
+${ctx.hostNote?.trim() ? card(`<div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#5D6E63;font-weight:800;margin-bottom:6px;">A note from your host</div>${nl2br(ctx.hostNote.trim())}`) : ""}`,
+    isVip ? "You're on the priority list" : "You're invited");
   return { subject: `${tag(ctx.eventId)} You're invited: ${ctx.eventName}. Please RSVP by ${dl} IST`, text, html };
 }
 
@@ -68,7 +78,7 @@ ${sig}`;
   const html = wrap("A gentle nudge",
     `<p style="margin:0 0 12px 0;">Hi ${esc(firstName(guestName))},</p>
 <p style="margin:0 0 12px 0;">We haven't heard from you yet about <strong>${esc(ctx.eventName)}</strong>. Could you reply and tell us:</p>${asksHtml()}
-<p style="margin:0;">A one-line answer is perfect. The guest list closes at <strong>${esc(dl)} IST</strong>.</p>`);
+${deadlineChip(dl)}<p style="margin:0;">A one-line answer is perfect.</p>`, "A gentle nudge");
   return { subject: `${tag(ctx.eventId)} A gentle nudge: are you joining us for ${ctx.eventName}?`, text, html };
 }
 
@@ -84,7 +94,7 @@ Warmly,
 ${sig}`;
   const html = wrap("Last call",
     `<p style="margin:0 0 12px 0;">Hi ${esc(firstName(guestName))},</p>
-<p style="margin:0 0 12px 0;">Last call for <strong>${esc(ctx.eventName)}</strong>. RSVPs close at <strong>${esc(dl)} IST</strong>. Just reply with:</p>${asksHtml()}`);
+<p style="margin:0 0 12px 0;">Last call for <strong>${esc(ctx.eventName)}</strong>. Just reply with:</p>${asksHtml()}${deadlineChip(dl)}`, "Last call");
   return { subject: `${tag(ctx.eventId)} Last call: RSVP closes at ${dl} IST`, text, html };
 }
 

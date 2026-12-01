@@ -118,7 +118,7 @@ export function parseTag(headers: Record<string, string>): { runCode: string; po
 }
 
 export async function listRecentIds(sinceEpochSec: number, max = 40): Promise<string[]> {
-  const q = encodeURIComponent(`in:inbox -from:me after:${sinceEpochSec}`);
+  const q = encodeURIComponent(`in:inbox after:${sinceEpochSec}`);
   const res = await gfetch(`/messages?q=${q}&maxResults=${max}`);
   if (!res.ok) throw new Error(`gmail list ${res.status}`);
   const j = (await res.json()) as { messages?: { id: string }[] };

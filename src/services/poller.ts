@@ -31,7 +31,8 @@ export async function pollGmail(): Promise<{ polled: number; error?: string }> {
     let polled = 0;
     for (const id of ids.filter((x) => !have.has(x)).slice(0, 25)) {
       const m = await fetchMessage(id);
-      if (own.has(m.fromAddr)) continue;
+      // skip our own outgoing mail, but a tagged message is a guest reply even when it comes from the owner's mailbox
+      if (own.has(m.fromAddr) && !m.tag) continue;
       // host intake: an .xlsx attachment that is not a reply to one of our emails
       const xlsx = m.attachments.find((a) => /\.xlsx$/i.test(a.filename));
       if (xlsx && !m.tag && flags.enableEmailIntake()) {
