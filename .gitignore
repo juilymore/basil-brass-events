@@ -50,3 +50,4 @@ evals/live/
 scripts/q.ts
 scripts/purge.ts
 scripts/ticker.sh
+scripts/dump.ts

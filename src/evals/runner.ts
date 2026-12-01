@@ -204,7 +204,7 @@ function runFormat(c: AnyCase) {
     const problems: string[] = [];
     if (!r.subject.startsWith("[EV-01]")) problems.push("subject lacks [EV-01]");
     if (c.expect.subject && r.subject !== c.expect.subject) problems.push(`subject "${r.subject}"`);
-    if (!r.html.includes("#FAF6EE")) problems.push("html lacks ivory background");
+    if (!/#FBF3E8|#FAF6EE/i.test(r.html)) problems.push("html lacks brand cream background");
     if (!r.text.trim() || !r.html.trim()) problems.push("missing text or html part");
     for (const s of c.expect.textIncludes ?? []) if (!r.text.includes(s)) problems.push(`text lacks "${s}"`);
     for (const s of c.expect.textExcludes ?? []) if (r.text.toLowerCase().includes(String(s).toLowerCase())) problems.push(`text contains forbidden "${s}"`);

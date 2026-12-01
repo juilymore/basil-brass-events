@@ -7,7 +7,8 @@ import { EVENT_STATUS, type Understanding } from "@/domain/types";
 import { now } from "@/lib/clock";
 import { flags } from "@/lib/config";
 import { audit } from "./audit";
-import { ClassifierUnavailable, understandReply } from "./classify";
+import { heuristicUnderstand } from "@/domain/heuristic";
+import { ClassifierUnavailable, applyBackstops, understandReply } from "./classify";
 import { queueEmail } from "./outbox";
 import { replyToFor } from "./mailer";
 
@@ -204,6 +205,14 @@ export async function processInboundFor(runId: string | null, opts: { atClose?: 
         blocked.add(ev.id);
         deferred++;
         continue;
+      }
+    }
+    // A clarification answer such as "3 friends" has no attendance words of its own; the guest already said yes.
+    if (g.state === "CLARIFYING" && u.intent === "unclear" && !u.flags?.includes("prompt_injection_attempt")) {
+      const txt = m.cleanText ?? "";
+      if (/\d|\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/i.test(txt) && !/\b(maybe|might|not sure|unsure|depends|perhaps|let me)\b/i.test(txt)) {
+        const h = applyBackstops(heuristicUnderstand("yes, " + txt), txt);
+        if (h.intent === "attending" && h.plus_ones !== null && !h.plus_ones_unclear) u = { ...h, flags: [...(h.flags ?? []), "answered_clarification"] };
       }
     }
     await audit(ev.id, "classifier", "classified", { messageId: m.id, guestId: g.guestId, intent: u.intent, plus_ones: u.plus_ones, confidence: u.confidence, source: u.source, flags: u.flags });
