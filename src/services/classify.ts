@@ -131,12 +131,19 @@ export function applyBackstops(u: Understanding, text: string): Understanding {
  * Understand one cleaned reply. Throws ClassifierUnavailable if the LLM is configured but unreachable,
  * so the caller can leave the message unprocessed and retry on the next tick (R21).
  */
+let badKey: { key: string | undefined; until: number } | null = null;
+
 export async function understandReply(text: string, ctx: { eventName: string; guestId: string }, opts: { forceHeuristic?: boolean } = {}): Promise<Understanding> {
   const t = text.trim();
   if (opts.forceHeuristic) return applyBackstops(heuristicUnderstand(t), t);
   if (isOptOut(t)) return applyBackstops(heuristicUnderstand(t), t); // never spend a call on a stop request
   if (!process.env.GEMINI_API_KEY) return applyBackstops(heuristicUnderstand(t), t);
   if (!t) return applyBackstops({ ...heuristicUnderstand(t), source: "heuristic" }, t);
+  // a key already rejected recently: don't pay a failing round trip per reply
+  if (badKey && badKey.key === process.env.GEMINI_API_KEY && Date.now() < badKey.until) {
+    const u = applyBackstops(heuristicUnderstand(t), t);
+    return { ...u, flags: [...(u.flags ?? []), "llm_auth_failed_fallback"] };
+  }
   try {
     const u = await callGemini(ctx.eventName, ctx.guestId, t.slice(0, 3000));
     return applyBackstops(u, t);
@@ -145,6 +152,7 @@ export async function understandReply(text: string, ctx: { eventName: string; gu
     // A rejected key / permission problem will never fix itself on retry: read the reply with the offline
     // classifier instead of leaving it stuck. Transient failures (429, 5xx, timeouts) still wait for the next tick.
     if (/API key not valid|API_KEY_INVALID|UNAUTHENTICATED|PERMISSION_DENIED|"code":\s*(400|401|403)/i.test(msg)) {
+      badKey = { key: process.env.GEMINI_API_KEY, until: Date.now() + 10 * 60_000 };
       const u = applyBackstops(heuristicUnderstand(t), t);
       return { ...u, flags: [...(u.flags ?? []), "llm_auth_failed_fallback"] };
     }
