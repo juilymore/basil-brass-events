@@ -23,5 +23,5 @@ jobs:
         run: |
           for i in $(seq 1 9); do
             curl -sS -m 55 -X POST "$BASE/api/tick" -H "Authorization: Bearer $SECRET" -o /dev/null -w "tick $i: HTTP %{http_code}\n" || echo "tick $i failed"
-            [ "$i" -lt 9 ] && sleep 30
+            if [ "$i" -lt 9 ]; then sleep 30; fi
           done
