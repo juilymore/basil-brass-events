@@ -33,12 +33,12 @@ export default function EventDetail() {
   const now = useNow(1000);
 
   if (loading) return <div className="space-y-4"><Skeleton className="h-10 w-72" /><Skeleton className="h-40" /><Skeleton className="h-64" /></div>;
-  if (error || !data) return <div className="space-y-4"><ErrorNote message={error ?? "Event not found"} onRetry={reload} /><Link className="underline" href="/">Back to events</Link></div>;
+  if (error || !data) return <div className="space-y-4"><ErrorNote message={error ?? "Event not found"} onRetry={reload} /><Link className="underline" href="/dashboard">Back to events</Link></div>;
   const ev = data.event;
 
   return (
     <div>
-      <Link href="/" className="text-sm text-muted hover:underline">&larr; All events</Link>
+      <Link href="/dashboard" className="text-sm text-muted hover:underline">&larr; All events</Link>
       <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <div>
           <SectionLabel>{ev.event_id}</SectionLabel>

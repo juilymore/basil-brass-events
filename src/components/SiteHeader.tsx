@@ -1,18 +1,19 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarHeart, ClipboardCheck, Settings, Sprout } from "lucide-react";
+import { CalendarHeart, ClipboardCheck, House, Settings, Sprout } from "lucide-react";
 import { LogoMark, Wordmark } from "./Brand";
 
 const nav = [
-  { href: "/", label: "Events", Icon: CalendarHeart },
+  { href: "/", label: "Home", Icon: House },
+  { href: "/dashboard", label: "Dashboard", Icon: CalendarHeart },
   { href: "/evals", label: "Evals", Icon: ClipboardCheck },
   { href: "/settings", label: "Settings", Icon: Settings },
 ];
 
 export default function SiteHeader() {
   const path = usePathname();
-  const active = (href: string) => (href === "/" ? path === "/" || path.startsWith("/events/") && path !== "/events/new" : path.startsWith(href));
+  const active = (href: string) => (href === "/" ? path === "/" : href === "/dashboard" ? path.startsWith("/dashboard") || (path.startsWith("/events/") && path !== "/events/new") : path.startsWith(href));
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[rgba(24,45,30,0.93)] text-cream backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">

@@ -33,7 +33,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div>
               <p className="eyebrow text-brass">Explore</p>
               <ul className="mt-3 space-y-2 text-sm">
-                <li><Link className="hover:text-brass" href="/">Events</Link></li>
+                <li><Link className="hover:text-brass" href="/">Home</Link></li>
+                <li><Link className="hover:text-brass" href="/dashboard">Dashboard</Link></li>
                 <li><Link className="hover:text-brass" href="/events/new">New event</Link></li>
                 <li><Link className="hover:text-brass" href="/evals">Evals</Link></li>
                 <li><Link className="hover:text-brass" href="/settings">Settings</Link></li>

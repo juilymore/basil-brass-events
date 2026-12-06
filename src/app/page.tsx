@@ -1,14 +1,11 @@
-import EventsList from "@/components/EventsList";
 import Hero from "@/components/Hero";
-import { Page } from "@/components/ui";
+import Landing from "@/components/Landing";
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <Page>
-        <EventsList />
-      </Page>
+      <Landing />
     </>
   );
 }
