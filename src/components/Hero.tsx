@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, ClipboardCheck, FileSpreadsheet, LayoutDashboard, MailCheck, MessagesSquare, Salad, Sprout, Users } from "lucide-react";
+import { BookOpen, ClipboardCheck, FileSpreadsheet, LayoutDashboard, MailCheck, MessagesSquare, Salad, Users } from "lucide-react";
 import { ghostLinkClass, primaryLinkClass, SectionLabel } from "./ui";
 
 const steps = [
@@ -28,9 +28,8 @@ export default function Hero() {
           </h1>
           <p className="eyebrow arrive arrive-3 mt-8 max-w-xl !text-[0.72rem] leading-6 text-cream/75">Guest lists in. Replies read. One reliable number out.</p>
           <div className="arrive arrive-4 mt-10 flex flex-wrap gap-3">
-            <Link href="/dashboard" className={primaryLinkClass}><LayoutDashboard size={14} aria-hidden /> Open dashboard</Link>
-            <a href="#tutorial" className={`${ghostLinkClass} !border-cream/40 !text-cream hover:!bg-cream/10`}><BookOpen size={14} aria-hidden /> How to use</a>
-            <Link href="/events/new" className={`${ghostLinkClass} !border-cream/40 !text-cream hover:!bg-cream/10`}><Sprout size={14} aria-hidden /> Start an event</Link>
+            <a href="#tutorial" className={primaryLinkClass}><BookOpen size={14} aria-hidden /> How to use</a>
+            <Link href="/dashboard" className={`${ghostLinkClass} !border-cream/40 !text-cream hover:!bg-cream/10`}><LayoutDashboard size={14} aria-hidden /> Open dashboard</Link>
           </div>
         </div>
         <div className="overflow-hidden border-y border-white/10 bg-black/15 py-3" aria-hidden>
