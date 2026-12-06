@@ -15,7 +15,7 @@ export default function SiteHeader() {
   const path = usePathname();
   const active = (href: string) => (href === "/" ? path === "/" : href === "/dashboard" ? path.startsWith("/dashboard") || (path.startsWith("/events/") && path !== "/events/new") : path.startsWith(href));
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[rgba(24,45,30,0.93)] text-cream backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-deep/95 text-cream backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href="/" className="group flex items-center gap-3" aria-label="Basil & Brass Events, home">
           <LogoMark size={40} className="transition-transform duration-300 group-hover:rotate-6" />

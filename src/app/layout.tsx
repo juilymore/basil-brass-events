@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${manrope.variable} ${archivo.variable} ${spaceMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-bg text-ink">
-        <Suspense fallback={<header className="sticky top-0 z-40 border-b border-white/10 bg-[rgba(24,45,30,0.93)]"><div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6"><LogoMark size={40} /><Wordmark /></div></header>}>
+        <Suspense fallback={<header className="sticky top-0 z-40 border-b border-white/10 bg-deep/95"><div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6"><LogoMark size={40} /><Wordmark /></div></header>}>
           <SiteHeader />
         </Suspense>
         <main className="flex-1">{children}</main>

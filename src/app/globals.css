@@ -21,25 +21,25 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f2a1e;
-    --surface: #163826;
+    --bg: #131815;
+    --surface: #1d2520;
     --ink: #f3e7d6;
-    --muted: #b4c4b9;
-    --heading: #f7ebdd;
-    --line: #2c5340;
-    --deep: #0b2217;
-    --green: #86c9a3;
+    --muted: #bcc5be;
+    --heading: #fbf1e2;
+    --line: #3d4a41;
+    --deep: #0a0e0b;
+    --green: #8fd0aa;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f2a1e;
-  --surface: #163826;
-  --ink: #f3e7d6;
-  --muted: #b4c4b9;
-  --heading: #f7ebdd;
-  --line: #2c5340;
-  --deep: #0b2217;
-  --green: #86c9a3;
+  --bg: #131815;
+    --surface: #1d2520;
+    --ink: #f3e7d6;
+    --muted: #bcc5be;
+    --heading: #fbf1e2;
+    --line: #3d4a41;
+    --deep: #0a0e0b;
+    --green: #8fd0aa;
 }
 
 @theme inline {
